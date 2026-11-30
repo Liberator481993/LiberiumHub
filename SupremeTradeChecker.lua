@@ -1077,7 +1077,9 @@ local function loadValues(force)
     if not force and state.status == "ok" and os.clock() - state.updated < 900 then return end
     state.busy = true
     state.status = "loading"
+    state.loadProgress = "Starting requests..."
     local function showLoadProgress(message)
+        state.loadProgress = tostring(message)
         pcall(function()
             if output and output.Parent and not collapsed then
                 output.Text = "SUPREME VALUES LOADER\n" .. tostring(message)
@@ -3720,6 +3722,7 @@ local function buildDiagnostic()
         "PLAYERGUI STRUCTURE SNAPSHOT (filtered nodes):\n" .. buildGuiStructureReport(),
         "DEEP FOREIGN PROFILE / SKINS SNAPSHOT:\n" .. buildForeignProfileDeepReport(),
         "Status: " .. tostring(state.status),
+        "Supreme loader progress: " .. tostring(state.loadProgress or "idle"),
         "Core self-tests: " .. tostring(state.selfTestStatus),
         "Load time: " .. string.format("%.2f", tonumber(state.loadDuration) or 0) .. "s",
         "Values source: " .. BASE,
