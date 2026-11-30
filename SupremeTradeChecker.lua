@@ -4206,6 +4206,14 @@ task.spawn(function()
             state.inventoryScanError = scanOk and "none" or tostring(scanError):sub(1, 1800)
             nextInventoryScan = os.clock() + 1.25
         end
+        if state.status == "ok" and os.clock() >= nextServerTotalsRefresh then
+            nextServerTotalsRefresh = os.clock() + SERVER_TOTAL_TTL
+            refreshServerPlayerTotals()
+        end
+        if os.clock() >= nextServerLabelRefresh then
+            nextServerLabelRefresh = os.clock() + 1.0
+            updateServerPlayerLabels()
+        end
         updateUi()
         if coreTestsPassed and state.status == "fail" and not state.busy
             and os.clock() >= nextValuesRetry then
