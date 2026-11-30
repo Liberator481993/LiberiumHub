@@ -4296,7 +4296,7 @@ local function updateUi()
         table.insert(playerLines, "+" .. tostring(remainingPlayers) .. " more")
     end
     if #playerLines > 0 then
-        serverLine = serverLine .. "\\n" .. table.concat(playerLines, "  |  ")
+        serverLine = serverLine .. "\n" .. table.concat(playerLines, "  |  ")
     end
     serverStatusLabel.Text = serverLine
 
