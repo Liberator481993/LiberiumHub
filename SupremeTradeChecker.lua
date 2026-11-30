@@ -1070,6 +1070,8 @@ local function recordCoverage(tile, name, quantity, group, value, tierText, reso
     entry.count = entry.count + math.max(1, tonumber(quantity) or 1)
 end
 
+local title, output, collapsed
+
 local function loadValues(force)
     if state.busy then return end
     if not force and state.status == "ok" and os.clock() - state.updated < 900 then return end
@@ -3052,7 +3054,7 @@ headerLine.BorderSizePixel = 0
 headerLine.ZIndex = 201
 headerLine.Parent = panel
 
-local title = Instance.new("TextLabel")
+title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, -48, 0, 34)
 title.Position = UDim2.fromOffset(10, 0)
 title.BackgroundTransparency = 1
@@ -3080,7 +3082,7 @@ local toggleCorner = Instance.new("UICorner")
 toggleCorner.CornerRadius = UDim.new(0, 9)
 toggleCorner.Parent = toggle
 
-local output = Instance.new("TextBox")
+output = Instance.new("TextBox")
 output.Name = "DiagnosticText"
 output.Size = UDim2.new(1, -20, 1, -204)
 output.Position = UDim2.fromOffset(10, 78)
@@ -3172,7 +3174,7 @@ copyStroke.Transparency = 0.34
 copyStroke.Parent = copyButton
 
 __bootStage("BOOT 05/06 — MAIN UI CREATED", "Starting buttons and inventory/trade scanners...")
-local collapsed = true
+collapsed = true
 local expandedSize = UDim2.fromOffset(290, 314)
 local collapsedSize = UDim2.fromOffset(176, 38)
 local function setCollapsed(value)
