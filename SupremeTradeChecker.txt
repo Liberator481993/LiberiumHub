@@ -3558,7 +3558,11 @@ local function totalFromPlayerProfile(profile)
         for _, unique in pairs(profile.Uniques) do
             if type(unique) == "table" and unique.BaseItem then
                 itemCount = itemCount + 1
-                local mapped = state.mapped.byKey["i:" .. tostring(unique.BaseItem)]
+                -- An equipped EVO can represent a later stage than BaseItem.
+                -- Do not price it as the unevolved base weapon without resolving
+                -- the stage's exact MM2 database key.
+                local mapped = not unique.EvoEquipped
+                    and state.mapped.byKey["i:" .. tostring(unique.BaseItem)] or nil
                 if mapped and isTrackedValue(mapped.v) then
                     total, known = addNumericValue(total, known, mapped.v, 1)
                 elseif mapped and hasTierValue(mapped.t) then
