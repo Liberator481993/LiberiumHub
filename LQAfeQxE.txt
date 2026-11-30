@@ -1,0 +1,677 @@
+SUPREME TRADE CHECKER — PULSEHUB MAPPING
+Time: 2026-11-30 16:04:43
+RUNTIME / EXECUTOR CAPABILITIES:
+PlaceId=142823291
+GameId=66654135
+JobId=present
+RobloxVersion=2.748.1527
+Platform=touch
+Viewport=740, 360
+CoreGui=CoreGui
+API.request=function
+API.http_request=function
+API.syn=nil
+API.http=table
+API.gethui=function
+API.get_hidden_gui=function
+API.protect_gui=nil
+API.cloneref=function
+API.getcustomasset=function
+API.getsynasset=function
+API.identifyexecutor=function
+API.setclipboard=function
+API.toclipboard=function
+API.setrbxclipboard=function
+API.Clipboard=nil
+API.readfile=function
+API.writefile=function
+API.isfile=function
+API.makefolder=function
+API.Drawing=table
+API.debug=table
+API.hookfunction=function
+API.getconnections=function
+Executor=Arceus X
+PlayerGui=Players.LiberatorDelaet.PlayerGui
+InventoryModule=loaded
+InventoryPath=InventoryModule.GUI.MyInventory.Main.Weapons.Items + Pets.Items
+InventoryScreens=TradeGUI=false, SpawnFade=true, CameraFade=true, Scoreboard=true, InteractGUI=false, TouchInteractButtons=true, TradeGUI_Phone=false, CrossPlatform=true, Scoreboard_Phone=true, GameTopbar=true, GameplayControlsUI=true, InputContext=true, BackpackUI=true, Fade=true, TouchGui=true, MainGUI=true, SupremeTradeText=true
+InventoryGuiStructure=Type=Frame | InferredFromFrame=true | Descendants=4701 | Classes={"LocalScript":1,"UIPadding":1,"TextBox":4,"UICorner":11,"UIGradient":2,"UIAspectRatioConstraint":1,"ImageButton":15,"UIListLayout":30,"UIGridLayout":10,"TextLabel":1742,"UIStroke":9,"TextButton":631,"Frame":1359,"ScrollingFrame":12,"ImageLabel":873} | Samples=Main.Weapons.Actions.ActionContainer.Craft.Item1=no-image; Main.Weapons.Actions.ActionContainer.Craft.Item1.ItemName; Main.Weapons.Actions.ActionContainer.Craft.Item2=no-image; Main.Weapons.Actions.ActionContainer.Craft.Item2.ItemName; Main.Weapons.Actions.ActionContainer.Craft.Item3=no-image; Main.Weapons.Actions.ActionContainer.Craft.Item3.ItemName; Main.Weapons.Actions.ActionContainer.Craft.Item4=no-image; Main.Weapons.Actions.ActionContainer.Craft.Item4.ItemName; Main.Weapons.Actions.ActionContainer.Craft.Result=no-image; Main.Weapons.Actions.ActionContainer.Craft.Result.ItemName; Main.Weapons.Actions.ActionContainer.Craft.Confirm=no-image; Main.Weapons.Actions.ActionContainer.Recycle.Item5=no-image; Main.Weapons.Actions.ActionContainer.Recycle.Item5.ItemName; Main.Weapons.Actions.ActionContainer.Recycle.Item1=no-image; Main.Weapons.Actions.ActionContainer.Recycle.Item1.ItemName; Main.Weapons.Actions.ActionContainer.Recycle.Item3=no-image; Main.Weapons.Actions.ActionContainer.Recycle.Item3.ItemName; Main.Weapons.Actions.ActionContainer.Recycle.Item4=no-image
+InventoryFrameParents=parented=132, detached=0, visible=0 | samples=BloodKnife=>Main.Weapons.Items.Container.Classic.Container.NewItem{Visible=true}; Lucky=>Main.Weapons.Items.Container.Classic.Container.NewItem{Visible=true}; Fanta=>Main.Weapons.Items.Container.Classic.Container.NewItem{Visible=true}; Bit=>Main.Weapons.Items.Container.Classic.Container.NewItem{Visible=true}; Kool=>Main.Weapons.Items.Container.Classic.Container.NewItem{Visible=true}; Pepper=>Main.Weapons.Items.Container.Classic.Container.NewItem{Visible=true}; Doritos=>Main.Weapons.Items.Container.Classic.Container.NewItem{Visible=true}; Aid=>Main.Weapons.Items.Container.Classic.Container.NewItem{Visible=true}
+TradeGuiStatus=TRADE_GUI_PRESENT_DISABLED | TradeGUI(enabled=false,tradeFrame=true,tradeVisible=false,yourOffer=true,theirOffer=true) ; TradeGUI_Phone(enabled=false,tradeFrame=true,tradeVisible=false,yourOffer=true,theirOffer=true)
+PLAYERGUI STRUCTURE SNAPSHOT (filtered nodes):
+SCREEN TradeGUI [ScreenGui] enabled=false
+SCREEN SpawnFade [ScreenGui] enabled=true
+SCREEN CameraFade [ScreenGui] enabled=true
+SCREEN Scoreboard [ScreenGui] enabled=true
+SCREEN InteractGUI [BillboardGui] enabled=n/a
+SCREEN TouchInteractButtons [ScreenGui] enabled=true
+SCREEN TradeGUI_Phone [ScreenGui] enabled=false
+SCREEN CrossPlatform [ScreenGui] enabled=true
+SCREEN Scoreboard_Phone [ScreenGui] enabled=true
+SCREEN GameTopbar [ScreenGui] enabled=true
+SCREEN GameplayControlsUI [ScreenGui] enabled=true
+SCREEN InputContext [ScreenGui] enabled=true
+SCREEN BackpackUI [ScreenGui] enabled=true
+SCREEN Fade [ScreenGui] enabled=true
+SCREEN TouchGui [ScreenGui] enabled=true
+SCREEN MainGUI [ScreenGui] enabled=true
+SCREEN SupremeTradeText [ScreenGui] enabled=true
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container [Frame] vis=true abs=528.5, 302
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items [Frame] vis=true abs=267.25, 226.5
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Tabs.Weapons [Frame] vis=true abs=50.25, 50
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Tabs.Weapons.ViewBorder.Frame [Frame] vis=true abs=47.25, 3
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Tabs.Pets [Frame] vis=true abs=50.25, 50
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Tabs.Pets.ViewBorder.Frame [Frame] vis=true abs=47.25, 3
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Tabs.Search.Container [Frame] vis=true abs=70.3499985, 32.8999977
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Main [Frame] vis=true abs=254.25, 210.5
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Main.Weapons [Frame] vis=true abs=254.25, 160.5
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Main.Weapons.Items [Frame] vis=true abs=254.25, 160.5
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Main.Weapons.Items.Container [Frame] vis=true abs=254.25, 160.5
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Main.Weapons.Items.Container.Current.Container [Frame] vis=true abs=237.25, 321
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Main.Weapons.Items.Container.Current.Container.ItemGridLayout [UIGridLayout]
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Main.Pets [Frame] vis=false abs=254.25, 160.5
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Main.Pets.Items [Frame] vis=true abs=254.25, 160.5
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Main.Pets.Items.Container [Frame] vis=true abs=254.25, 160.5
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Main.Pets.Items.Container.Current.Container [Frame] vis=true abs=237.25, 321
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Main.Pets.Items.Container.Current.Container.ItemGridLayout [UIGridLayout]
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Main.Pets.Items.Container.Current.Container.NewItem [Frame] vis=true abs=110, 140
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Main.Pets.Items.Container.Current.Container.NewItem.ItemName [Frame] vis=true abs=104, 24.5
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Main.Pets.Items.Container.Current.Container.NewItem.Container [Frame] vis=true abs=104, 109.5
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Weapons [ScrollingFrame] vis=true abs=254.25, 160.5
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Weapons.Items [Frame] vis=true abs=254.25, 421
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Weapons.Items.Container [Frame] vis=true abs=254.25, 421
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Weapons.Items.Container.Current.Container [Frame] vis=true abs=234.25, 421
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Weapons.Items.Container.Current.Container.NewItem [Frame] vis=true abs=58.5625, 140
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Weapons.Items.Container.Current.Container.NewItem.Tags.Unique.PlayerName [TextLabel] vis=true abs=50.5625, 19.6000004
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Weapons.Items.Container.Current.Container.NewItem.ItemName [Frame] vis=true abs=52.5625, 24.5
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Weapons.Items.Container.Current.Container.NewItem.Container [Frame] vis=true abs=52.5625, 109.5
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Weapons.Items.Container.Current.Container.ItemGridLayout [UIGridLayout]
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Pets [ScrollingFrame] vis=false abs=254.25, 160.5
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Pets.Items [Frame] vis=true abs=254.25, 421
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Pets.Items.Container [Frame] vis=true abs=254.25, 421
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Pets.Items.Container.Current.Container [Frame] vis=true abs=234.25, 421
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Pets.Items.Container.Current.Container.NewItem [Frame] vis=true abs=58.5625, 140
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Pets.Items.Container.Current.Container.NewItem.Tags.Unique.PlayerName [TextLabel] vis=true abs=50.5625, 19.6000004
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Pets.Items.Container.Current.Container.NewItem.ItemName [Frame] vis=true abs=52.5625, 24.5
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Pets.Items.Container.Current.Container.NewItem.Container [Frame] vis=true abs=52.5625, 109.5
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Pets.Items.Container.Current.Container.ItemGridLayout [UIGridLayout]
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade [Frame] vis=true abs=267.25, 302
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer [Frame] vis=true abs=251.25, 95.237999
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.ItemBackground [Frame] vis=true abs=238.6875, 135
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.ItemBackground.ItemGridLayout [UIGridLayout]
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.ItemBackground.NewItem [Frame] vis=true abs=59.671875, 135
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.ItemBackground.NewItem.Container [Frame] vis=true abs=53.671875, 132
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container [Frame] vis=true abs=238.6875, 135
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.ItemGridLayout [UIGridLayout]
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem1 [Frame] vis=false abs=59.671875, 135
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem1.Container [Frame] vis=true abs=53.671875, 106.375
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem1.ItemName [Frame] vis=true abs=53.671875, 23.625
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem1.Tags.Unique.PlayerName [TextLabel] vis=true abs=51.671875, 18.8999996
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem2 [Frame] vis=false abs=59.671875, 135
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem2.Container [Frame] vis=true abs=53.671875, 106.375
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem2.ItemName [Frame] vis=true abs=53.671875, 23.625
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem2.Tags.Unique.PlayerName [TextLabel] vis=true abs=51.671875, 18.8999996
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem3 [Frame] vis=false abs=59.671875, 135
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem3.Container [Frame] vis=true abs=53.671875, 106.375
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem3.ItemName [Frame] vis=true abs=53.671875, 23.625
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem3.Tags.Unique.PlayerName [TextLabel] vis=true abs=51.671875, 18.8999996
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem4 [Frame] vis=false abs=59.671875, 135
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem4.Container [Frame] vis=true abs=53.671875, 106.375
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem4.ItemName [Frame] vis=true abs=53.671875, 23.625
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem4.Tags.Unique.PlayerName [TextLabel] vis=true abs=51.671875, 18.8999996
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Accepted [Frame] vis=false abs=251.25, 14.2857008
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer [Frame] vis=true abs=251.25, 95.237999
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.ItemBackground [Frame] vis=true abs=238.6875, 135
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.ItemBackground.ItemGridLayout [UIGridLayout]
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.ItemBackground.NewItem [Frame] vis=true abs=59.671875, 135
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.ItemBackground.NewItem.Container [Frame] vis=true abs=53.671875, 132
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container [Frame] vis=true abs=238.6875, 135
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.ItemGridLayout [UIGridLayout]
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem1 [Frame] vis=false abs=59.671875, 135
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem1.Container [Frame] vis=true abs=53.671875, 106.375
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem1.ItemName [Frame] vis=true abs=53.671875, 23.625
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem1.Tags.Unique.PlayerName [TextLabel] vis=true abs=51.671875, 18.8999996
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem2 [Frame] vis=false abs=59.671875, 135
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem2.Container [Frame] vis=true abs=53.671875, 106.375
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem2.ItemName [Frame] vis=true abs=53.671875, 23.625
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem2.Tags.Unique.PlayerName [TextLabel] vis=true abs=51.671875, 18.8999996
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem3 [Frame] vis=false abs=59.671875, 135
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem3.Container [Frame] vis=true abs=53.671875, 106.375
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem3.ItemName [Frame] vis=true abs=53.671875, 23.625
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem3.Tags.Unique.PlayerName [TextLabel] vis=true abs=51.671875, 18.8999996
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem4 [Frame] vis=false abs=59.671875, 135
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem4.Container [Frame] vis=true abs=53.671875, 106.375
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem4.ItemName [Frame] vis=true abs=53.671875, 23.625
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem4.Tags.Unique.PlayerName [TextLabel] vis=true abs=51.671875, 18.8999996
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Accepted [Frame] vis=false abs=251.25, 14.2857008
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.Actions.Accept [Frame] vis=true abs=119.625, 23.8094997
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.Actions.Accept.Confirm [Frame] vis=false abs=119.625, 23.8094997
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.Actions.Accept.AddItem [Frame] vis=false abs=119.625, 23.8094997
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.Actions.Decline [Frame] vis=true abs=150.75, 30.9523487
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.Actions.oldconfirm [Frame] vis=false abs=119.625, 23.8094997
+Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.WarningMessage.Container [Frame] vis=true abs=254.25, 20.2000008
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container [Frame] vis=true abs=269.535004, 105.699997
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.SaviorBonus.Container [Frame] vis=true abs=210.237289, 15.8550005
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.LevelUp._.Container [Frame] vis=true abs=121.290749, 15.1399994
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.CoinBagReward.Container [Frame] vis=true abs=210.237289, 15.8550005
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.InnocentVictory.Container [Frame] vis=true abs=210.237289, 15.8550005
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.Elite.Container [Frame] vis=true abs=210.237289, 15.8550005
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame [Frame] vis=true abs=269.535004, 89.8450012
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container [Frame] vis=true abs=269.535004, 89.8450012
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container.Murderer.Container [Frame] vis=true abs=70.0605011, 67.8450012
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container.Murderer.Container.PlayerName [TextLabel] vis=true abs=70.0605011, 10.1767502 text="Nikilis"
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container.Murderer.Container.PlayerIcon [ImageLabel] vis=true abs=70.0605011, 67.8450012 image=1848960
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container.Sheriff.Container [Frame] vis=true abs=70.0605011, 67.8450012
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container.Sheriff.Container.PlayerName [TextLabel] vis=true abs=70.0605011, 10.1767502 text="Nikilis"
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container.Sheriff.Container.PlayerIcon [ImageLabel] vis=true abs=70.0605011, 67.8450012 image=1848960
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container.KnifeFrame [Frame] vis=true abs=44.3686256, 49.1807709
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container.KnifeFrame.ItemName [Frame] vis=true abs=38.3686256, 7.37711573
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container.KnifeFrame.Container [Frame] vis=true abs=38.3686256, 35.8036575
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container.KnifeFrame.Tags.Unique.PlayerName [TextLabel] vis=true abs=36.3686256, 6.88530779
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container.GunFrame [Frame] vis=true abs=44.3686256, 49.1807709
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container.GunFrame.ItemName [Frame] vis=true abs=38.3686256, 7.37711573
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container.GunFrame.Container [Frame] vis=true abs=38.3686256, 35.8036575
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container.GunFrame.Tags.Unique.PlayerName [TextLabel] vis=true abs=36.3686256, 6.88530779
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.SheriffVictory.Container [Frame] vis=true abs=210.237289, 15.8550005
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.SurvivalXP.Container [Frame] vis=true abs=210.237289, 15.8550005
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.SheriffSurvival.Container [Frame] vis=true abs=210.237289, 15.8550005
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.SheriffDefeat.Container [Frame] vis=true abs=210.237289, 15.8550005
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.Eliminations.Container [Frame] vis=true abs=210.237289, 15.8550005
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.HeroShootingBonus.Container [Frame] vis=true abs=210.237289, 15.8550005
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.AssassinVictory.Container [Frame] vis=true abs=210.237289, 15.8550005
+Players.LiberatorDelaet.PlayerGui.Scoreboard.ScaryMode.Container [Frame] vis=true abs=269.535004, 105.699997
+Players.LiberatorDelaet.PlayerGui.Scoreboard.ScaryMode.Container.LevelUp._.Container [Frame] vis=true abs=121.290749, 15.1399994
+Players.LiberatorDelaet.PlayerGui.Scoreboard.ScaryMode.Container.Elite.Container [Frame] vis=true abs=210.237289, 15.8550005
+Players.LiberatorDelaet.PlayerGui.Scoreboard.ScaryMode.Container.VersusFrame [Frame] vis=true abs=269.535004, 89.8450012
+Players.LiberatorDelaet.PlayerGui.Scoreboard.ScaryMode.Container.VersusFrame.Container [Frame] vis=true abs=269.535004, 89.8450012
+Players.LiberatorDelaet.PlayerGui.Scoreboard.ScaryMode.Container.VersusFrame.Container.Murderer.Container [Frame] vis=true abs=70.0605011, 67.8450012
+Players.LiberatorDelaet.PlayerGui.Scoreboard.ScaryMode.Container.VersusFrame.Container.Murderer.Container.PlayerName [TextLabel] vis=true abs=70.0605011, 10.1767502 text="Nikilis"
+Players.LiberatorDelaet.PlayerGui.Scoreboard.ScaryMode.Container.VersusFrame.Container.Murderer.Container.PlayerIcon [ImageLabel] vis=true abs=70.0605011, 67.8450012 image=1848960
+Players.LiberatorDelaet.PlayerGui.Scoreboard.ScaryMode.Container.MurdererWin.Container [Frame] vis=true abs=210.237289, 15.8550005
+Players.LiberatorDelaet.PlayerGui.Scoreboard.ScaryMode.Container.CoinBagReward.Container [Frame] vis=true abs=210.237289, 15.8550005
+Players.LiberatorDelaet.PlayerGui.Scoreboard.ScaryMode.Container.Escaped.Container [Frame] vis=true abs=210.237289, 15.8550005
+Players.LiberatorDelaet.PlayerGui.Scoreboard.ScaryMode.Container.RoundPlayed.Container [Frame] vis=true abs=210.237289, 15.8550005
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Assassin.Container [Frame] vis=true abs=269.535004, 105.699997
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Assassin.Container.LevelUp._.Container [Frame] vis=true abs=121.290749, 15.1399994
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Assassin.Container.Elite.Container [Frame] vis=true abs=210.237289, 15.8550005
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Assassin.Container.VersusFrame [Frame] vis=true abs=269.535004, 89.8450012
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Assassin.Container.VersusFrame.Container [Frame] vis=true abs=269.535004, 89.8450012
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Assassin.Container.VersusFrame.Container.KnifeFrame [Frame] vis=true abs=44.3686256, 49.1807709
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Assassin.Container.VersusFrame.Container.KnifeFrame.ItemName [Frame] vis=true abs=38.3686256, 7.37711573
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Assassin.Container.VersusFrame.Container.KnifeFrame.Container [Frame] vis=true abs=38.3686256, 35.8036575
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Assassin.Container.VersusFrame.Container.KnifeFrame.Tags.Unique.PlayerName [TextLabel] vis=true abs=36.3686256, 6.88530779
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Assassin.Container.VersusFrame.Container.Murderer.Container [Frame] vis=true abs=70.0605011, 67.8450012
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Assassin.Container.VersusFrame.Container.Murderer.Container.PlayerName [TextLabel] vis=true abs=70.0605011, 10.1767502 text="Nikilis"
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Assassin.Container.VersusFrame.Container.Murderer.Container.PlayerIcon [ImageLabel] vis=true abs=70.0605011, 67.8450012 image=1848960
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Assassin.Container.AssassinVictory.Container [Frame] vis=true abs=210.237289, 15.8550005
+Players.LiberatorDelaet.PlayerGui.Scoreboard.Assassin.Container.CoinBagReward.Container [Frame] vis=true abs=210.237289, 15.8550005
+Players.LiberatorDelaet.PlayerGui.Scoreboard.BonusModes.Container [Frame] vis=true abs=269.535004, 105.699997
+Players.LiberatorDelaet.PlayerGui.Scoreboard.BonusModes.Container.LevelUp._.Container [Frame] vis=true abs=121.290749, 15.1399994
+Players.LiberatorDelaet.PlayerGui.Scoreboard.BonusModes.Container.VersusFrame [Frame] vis=false abs=0, 0
+Players.LiberatorDelaet.PlayerGui.InteractGUI.Gamepad.Use.Frame [Frame] vis=true abs=0, 0
+DEEP FOREIGN PROFILE / SKINS SNAPSHOT:
+FOREIGN PROFILE GUI DEEP SCAN (read-only)
+LocalPlayer=LiberatorDelaet UserId=9652748082
+Other server players (6): legomm20#7672310792, fyuhn97#10348551912, 1001_134#12011705924, D1nosavr67#11336488572, Carlow_rb1#10645655096, DOWER8129#11109275738
+GUI_ROOT PlayerGui/TradeGUI class=ScreenGui enabled=n/a
+GUI_ROOT PlayerGui/SpawnFade class=ScreenGui enabled=true
+GUI_ROOT PlayerGui/CameraFade class=ScreenGui enabled=true
+GUI_ROOT PlayerGui/Scoreboard class=ScreenGui enabled=true
+GUI_ROOT PlayerGui/InteractGUI class=BillboardGui enabled=n/a
+GUI_ROOT PlayerGui/TouchInteractButtons class=ScreenGui enabled=true
+GUI_ROOT PlayerGui/TradeGUI_Phone class=ScreenGui enabled=n/a
+GUI_ROOT PlayerGui/CrossPlatform class=ScreenGui enabled=true
+GUI_ROOT PlayerGui/Scoreboard_Phone class=ScreenGui enabled=true
+GUI_ROOT PlayerGui/GameTopbar class=ScreenGui enabled=true
+GUI_ROOT PlayerGui/GameplayControlsUI class=ScreenGui enabled=true
+GUI_ROOT PlayerGui/InputContext class=ScreenGui enabled=true
+GUI_ROOT PlayerGui/BackpackUI class=ScreenGui enabled=true
+GUI_ROOT PlayerGui/Fade class=ScreenGui enabled=true
+GUI_ROOT PlayerGui/TouchGui class=ScreenGui enabled=true
+GUI_ROOT PlayerGui/MainGUI class=ScreenGui enabled=true
+GUI_ROOT PlayerGui/SupremeTradeText class=ScreenGui enabled=true
+GUI_ROOT CoreGui/RobloxGui class=ScreenGui enabled=true
+GUI_ROOT CoreGui/InExperienceInterventionApp class=ScreenGui enabled=true
+GUI_ROOT CoreGui/RobloxPromptGui class=ScreenGui enabled=true
+GUI_ROOT CoreGui/PurchasePromptApp class=ScreenGui enabled=true
+GUI_ROOT CoreGui/ScreenshotsCarousel class=ScreenGui enabled=true
+GUI_ROOT CoreGui/CaptureManager class=ScreenGui enabled=true
+GUI_ROOT CoreGui/CaptureOverlay class=ScreenGui enabled=true
+GUI_ROOT CoreGui/MomentsCreationFlow class=ScreenGui enabled=true
+GUI_ROOT CoreGui/CursorContainer class=ScreenGui enabled=n/a
+GUI_ROOT CoreGui/RobloxNetworkPauseNotification class=ScreenGui enabled=true
+GUI_ROOT CoreGui/TeleportEffectGui class=ScreenGui enabled=n/a
+GUI_ROOT CoreGui/ImmersiveBrandedAds class=ScreenGui enabled=true
+GUI_ROOT CoreGui/RewardedVideoAdPlayer class=ScreenGui enabled=true
+GUI_ROOT CoreGui/SystemScrim class=ScreenGui enabled=true
+GUI_ROOT CoreGui/_FullscreenTestGui class=ScreenGui enabled=true
+GUI_ROOT CoreGui/_DeviceTestGui class=ScreenGui enabled=true
+GUI_ROOT CoreGui/ExperienceChat class=ScreenGui enabled=true
+GUI_ROOT CoreGui/UWqFBo class=ScreenGui enabled=true
+GUI_ROOT CoreGui/HeadsetDisconnectedDialog class=ScreenGui enabled=n/a
+GUI_ROOT CoreGui/ShortcutBar class=ScreenGui enabled=true
+GUI_ROOT CoreGui/PlayerList class=ScreenGui enabled=n/a
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items [Frame] visible=false selfVisible=true size=267.25, 226.5
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Tabs.Weapons [Frame] visible=false selfVisible=true size=50.25, 50
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Tabs.Weapons.View [TextButton] visible=false selfVisible=true size=50.25, 50
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Tabs.Weapons.ViewBorder [Frame] visible=false selfVisible=true size=50.25, 50
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Tabs.Weapons.DontView [Frame] visible=false selfVisible=true size=50.25, 50
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Tabs.Weapons.TabName [TextLabel] visible=false selfVisible=true size=40.2000008, 27.5 text="Weapons"
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Tabs.Pets [Frame] visible=false selfVisible=true size=50.25, 50
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Tabs.Pets.View [TextButton] visible=false selfVisible=true size=50.25, 50
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Tabs.Pets.ViewBorder [Frame] visible=false selfVisible=false size=50.25, 50
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Tabs.Pets.DontView [Frame] visible=false selfVisible=true size=50.25, 50
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Tabs.Pets.TabName [TextLabel] visible=false selfVisible=true size=40.2000008, 27.5 text="Pets"
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Main.Weapons [Frame] visible=false selfVisible=true size=254.25, 160.5
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Main.Weapons.Items [Frame] visible=false selfVisible=true size=254.25, 160.5
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Main.Weapons.Items.Container.Current.Container.ItemGridLayout [UIGridLayout] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Main.Pets [Frame] visible=false selfVisible=false size=254.25, 160.5
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Main.Pets.Items [Frame] visible=false selfVisible=true size=254.25, 160.5
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Main.Pets.Items.Container.Current.Container.ItemGridLayout [UIGridLayout] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Main.Pets.Items.Container.Current.Container.NewItem [Frame] visible=false selfVisible=true size=110, 140
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items.Main.Pets.Items.Container.Current.Container.NewItem.ItemName [Frame] visible=false selfVisible=true size=104, 24.5
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Weapons [ScrollingFrame] visible=false selfVisible=true size=254.25, 160.5
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Weapons.Items [Frame] visible=false selfVisible=true size=254.25, 421
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Weapons.Items.Container.Current.Container.NewItem [Frame] visible=false selfVisible=true size=58.5625, 140
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Weapons.Items.Container.Current.Container.NewItem.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=50.5625, 19.6000004
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Weapons.Items.Container.Current.Container.NewItem.ItemName [Frame] visible=false selfVisible=true size=52.5625, 24.5
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Weapons.Items.Container.Current.Container.ItemGridLayout [UIGridLayout] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Pets [ScrollingFrame] visible=false selfVisible=false size=254.25, 160.5
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Pets.Items [Frame] visible=false selfVisible=true size=254.25, 421
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Pets.Items.Container.Current.Container.NewItem [Frame] visible=false selfVisible=true size=58.5625, 140
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Pets.Items.Container.Current.Container.NewItem.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=50.5625, 19.6000004
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Pets.Items.Container.Current.Container.NewItem.ItemName [Frame] visible=false selfVisible=true size=52.5625, 24.5
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Items._mO.Pets.Items.Container.Current.Container.ItemGridLayout [UIGridLayout] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade [Frame] visible=false selfVisible=true size=267.25, 302
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.ItemBackground [Frame] visible=false selfVisible=true size=238.6875, 135
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.ItemBackground.ItemGridLayout [UIGridLayout] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.ItemBackground.NewItem [Frame] visible=false selfVisible=true size=59.671875, 135
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.ItemGridLayout [UIGridLayout] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem1 [Frame] visible=false selfVisible=false size=59.671875, 135
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem1.ItemName [Frame] visible=false selfVisible=true size=53.671875, 23.625
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem1.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=51.671875, 18.8999996
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem2 [Frame] visible=false selfVisible=false size=59.671875, 135
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem2.ItemName [Frame] visible=false selfVisible=true size=53.671875, 23.625
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem2.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=51.671875, 18.8999996
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem3 [Frame] visible=false selfVisible=false size=59.671875, 135
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem3.ItemName [Frame] visible=false selfVisible=true size=53.671875, 23.625
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem3.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=51.671875, 18.8999996
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem4 [Frame] visible=false selfVisible=false size=59.671875, 135
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem4.ItemName [Frame] visible=false selfVisible=true size=53.671875, 23.625
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.YourOffer.Container.NewItem4.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=51.671875, 18.8999996
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.ItemBackground [Frame] visible=false selfVisible=true size=238.6875, 135
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.ItemBackground.ItemGridLayout [UIGridLayout] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.ItemBackground.NewItem [Frame] visible=false selfVisible=true size=59.671875, 135
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.ItemGridLayout [UIGridLayout] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem1 [Frame] visible=false selfVisible=false size=59.671875, 135
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem1.ItemName [Frame] visible=false selfVisible=true size=53.671875, 23.625
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem1.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=51.671875, 18.8999996
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem2 [Frame] visible=false selfVisible=false size=59.671875, 135
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem2.ItemName [Frame] visible=false selfVisible=true size=53.671875, 23.625
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem2.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=51.671875, 18.8999996
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem3 [Frame] visible=false selfVisible=false size=59.671875, 135
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem3.ItemName [Frame] visible=false selfVisible=true size=53.671875, 23.625
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem3.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=51.671875, 18.8999996
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem4 [Frame] visible=false selfVisible=false size=59.671875, 135
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem4.ItemName [Frame] visible=false selfVisible=true size=53.671875, 23.625
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.TheirOffer.Container.NewItem4.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=51.671875, 18.8999996
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.Trade.Actions.Accept.AddItem [Frame] visible=false selfVisible=false size=119.625, 23.8094997
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Container.WarningMessage.Container.TextLabel [TextLabel] visible=false selfVisible=true size=254.25, 20.2000008 text="Your account or device is not eligible to trade some items."
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI.Processing.TextLabel [TextLabel] visible=false selfVisible=true size=450, 42.8571472 text="COMPLETING TRADE..."
+NODE Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container.Murderer.Container.PlayerName [TextLabel] visible=false selfVisible=true size=70.0605011, 10.1767502 text="Nikilis"
+NODE Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container.Murderer.Container.PlayerIcon [ImageLabel] visible=false selfVisible=true size=70.0605011, 67.8450012 image=1848960
+NODE Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container.Sheriff.Container.PlayerName [TextLabel] visible=false selfVisible=true size=70.0605011, 10.1767502 text="Nikilis"
+NODE Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container.Sheriff.Container.PlayerIcon [ImageLabel] visible=false selfVisible=true size=70.0605011, 67.8450012 image=1848960
+NODE Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container.KnifeFrame.ItemName [Frame] visible=false selfVisible=true size=38.3686256, 7.37711573
+NODE Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container.KnifeFrame.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=36.3686256, 6.88530779
+NODE Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container.GunFrame.ItemName [Frame] visible=false selfVisible=true size=38.3686256, 7.37711573
+NODE Players.LiberatorDelaet.PlayerGui.Scoreboard.Classic.Container.VersusFrame.Container.GunFrame.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=36.3686256, 6.88530779
+NODE Players.LiberatorDelaet.PlayerGui.Scoreboard.ScaryMode.Container.VersusFrame.Container.Murderer.Container.PlayerName [TextLabel] visible=false selfVisible=true size=70.0605011, 10.1767502 text="Nikilis"
+NODE Players.LiberatorDelaet.PlayerGui.Scoreboard.ScaryMode.Container.VersusFrame.Container.Murderer.Container.PlayerIcon [ImageLabel] visible=false selfVisible=true size=70.0605011, 67.8450012 image=1848960
+NODE Players.LiberatorDelaet.PlayerGui.Scoreboard.Assassin.Container.VersusFrame.Container.KnifeFrame.ItemName [Frame] visible=false selfVisible=true size=38.3686256, 7.37711573
+NODE Players.LiberatorDelaet.PlayerGui.Scoreboard.Assassin.Container.VersusFrame.Container.KnifeFrame.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=36.3686256, 6.88530779
+NODE Players.LiberatorDelaet.PlayerGui.Scoreboard.Assassin.Container.VersusFrame.Container.Murderer.Container.PlayerName [TextLabel] visible=false selfVisible=true size=70.0605011, 10.1767502 text="Nikilis"
+NODE Players.LiberatorDelaet.PlayerGui.Scoreboard.Assassin.Container.VersusFrame.Container.Murderer.Container.PlayerIcon [ImageLabel] visible=false selfVisible=true size=70.0605011, 67.8450012 image=1848960
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Items2 [Frame] visible=false selfVisible=false size=444.000031, 151
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Items2.Container.Weapons [ScrollingFrame] visible=false selfVisible=true size=428.000031, 135
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Items2.Container.Weapons.Container.NewItem [Frame] visible=false selfVisible=true size=140, 118
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Items2.Container.Weapons.Container.NewItem.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=132, 16.5200005
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Items2.Container.Weapons.Container.NewItem.ItemName [Frame] visible=false selfVisible=true size=134, 20.6499996
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Items2.Container.Weapons.Container.ItemGridLayout [UIGridLayout] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Trade [Frame] visible=false selfVisible=false size=592, 151
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Trade.Background.NewItem [Frame] visible=false selfVisible=true size=144, 135
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Trade.Background.NewItem.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=136, 18.8999996
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Trade.Background.NewItem.ItemName [Frame] visible=false selfVisible=true size=138, 33.75
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Trade.Background.ItemGridLayout [UIGridLayout] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Items [Frame] visible=false selfVisible=false size=370, 151
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Items.Container.Weapons [ScrollingFrame] visible=false selfVisible=true size=354, 85
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Items.Container.Weapons.Container.NewItem [Frame] visible=false selfVisible=true size=168.5, 130
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Items.Container.Weapons.Container.NewItem.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=160.5, 18.2000008
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Items.Container.Weapons.Container.NewItem.ItemName [Frame] visible=false selfVisible=true size=162.5, 22.75
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Items.Container.Weapons.Container.ItemGridLayout [UIGridLayout] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Items.Tabs.Weapon [Frame] visible=false selfVisible=true size=117.882004, 50
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Items.Tabs.Weapon.View [TextButton] visible=false selfVisible=true size=117.882004, 50
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Items.Tabs.Weapon.ViewBorder [Frame] visible=false selfVisible=true size=117.882004, 50
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Items.Tabs.Weapon.DontView [Frame] visible=false selfVisible=true size=117.882004, 50
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Items.Tabs.Weapon.TabName [TextLabel] visible=false selfVisible=true size=94.305603, 27.5 text="Weapons"
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Items.Tabs.Pets [Frame] visible=false selfVisible=true size=117.882004, 50
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Items.Tabs.Pets.View [TextButton] visible=false selfVisible=true size=117.882004, 50
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Items.Tabs.Pets.ViewBorder [Frame] visible=false selfVisible=false size=117.882004, 50
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Items.Tabs.Pets.DontView [Frame] visible=false selfVisible=true size=117.882004, 50
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.Frame.Main.Items.Tabs.Pets.TabName [TextLabel] visible=false selfVisible=true size=94.305603, 27.5 text="Pets"
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.TradeMainOld [Frame] visible=false selfVisible=false size=743, 302
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.TradeMainOld.Weapons [ScrollingFrame] visible=false selfVisible=true size=743, 252
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.TradeMainOld.Weapons.Items [Frame] visible=false selfVisible=true size=743, 604
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.TradeMainOld.Weapons.Items.Container.Current.Container.NewItem [Frame] visible=false selfVisible=true size=180.75, 140
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.TradeMainOld.Weapons.Items.Container.Current.Container.NewItem.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=172.75, 19.6000004
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.TradeMainOld.Weapons.Items.Container.Current.Container.NewItem.ItemName [Frame] visible=false selfVisible=true size=174.75, 24.5
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.TradeMainOld.Weapons.Items.Container.Current.Container.ItemGridLayout [UIGridLayout] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.TradeMainOld.Pets [ScrollingFrame] visible=false selfVisible=false size=743, 252
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.TradeMainOld.Pets.Items [Frame] visible=false selfVisible=true size=743, 604
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.TradeMainOld.Pets.Items.Container.Current.Container.NewItem [Frame] visible=false selfVisible=true size=180.75, 140
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.TradeMainOld.Pets.Items.Container.Current.Container.NewItem.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=172.75, 19.6000004
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.TradeMainOld.Pets.Items.Container.Current.Container.NewItem.ItemName [Frame] visible=false selfVisible=true size=174.75, 24.5
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Inactive.TradeMainOld.Pets.Items.Container.Current.Container.ItemGridLayout [UIGridLayout] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade [Frame] visible=false selfVisible=true size=740, 302
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.YourOffer.Container.ItemGridLayout [UIGridLayout] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.YourOffer.Container.NewItem1 [Frame] visible=false selfVisible=true size=148.625, 138
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.YourOffer.Container.NewItem1.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=140.625, 19.3199997
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.YourOffer.Container.NewItem1.ItemName [Frame] visible=false selfVisible=true size=142.625, 27.6000004
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.YourOffer.Container.NewItem1.Container.__SupremeItemValue [TextLabel] visible=false selfVisible=true size=52, 16 text="17"
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.YourOffer.Container.NewItem2 [Frame] visible=false selfVisible=false size=148.625, 138
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.YourOffer.Container.NewItem2.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=140.625, 19.3199997
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.YourOffer.Container.NewItem2.ItemName [Frame] visible=false selfVisible=true size=142.625, 27.6000004
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.YourOffer.Container.NewItem3 [Frame] visible=false selfVisible=false size=148.625, 138
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.YourOffer.Container.NewItem3.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=140.625, 19.3199997
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.YourOffer.Container.NewItem3.ItemName [Frame] visible=false selfVisible=true size=142.625, 27.6000004
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.YourOffer.Container.NewItem4 [Frame] visible=false selfVisible=false size=148.625, 138
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.YourOffer.Container.NewItem4.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=140.625, 19.3199997
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.YourOffer.Container.NewItem4.ItemName [Frame] visible=false selfVisible=true size=142.625, 27.6000004
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.YourOffer.ItemBackground [Frame] visible=false selfVisible=true size=594.5, 138
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.YourOffer.ItemBackground.ItemGridLayout [UIGridLayout] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.YourOffer.ItemBackground.NewItem [Frame] visible=false selfVisible=true size=148.625, 138
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.Actions.Accept.AddItem [Frame] visible=false selfVisible=false size=123.5, 92.6567993
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.Actions.AddItems [Frame] visible=false selfVisible=true size=129.5, 98.6567993
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.TheirOffer.Container.ItemGridLayout [UIGridLayout] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.TheirOffer.Container.NewItem1 [Frame] visible=false selfVisible=true size=148.625, 135
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.TheirOffer.Container.NewItem1.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=140.625, 18.8999996
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.TheirOffer.Container.NewItem1.ItemName [Frame] visible=false selfVisible=true size=142.625, 27
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.TheirOffer.Container.NewItem1.Container.__SupremeItemValue [TextLabel] visible=false selfVisible=true size=52, 16 text="17"
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.TheirOffer.Container.NewItem2 [Frame] visible=false selfVisible=true size=148.625, 135
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.TheirOffer.Container.NewItem2.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=140.625, 18.8999996
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.TheirOffer.Container.NewItem2.ItemName [Frame] visible=false selfVisible=true size=142.625, 27
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.TheirOffer.Container.NewItem2.Container.__SupremeItemValue [TextLabel] visible=false selfVisible=true size=52, 16 text="T1"
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.TheirOffer.Container.NewItem3 [Frame] visible=false selfVisible=false size=148.625, 135
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.TheirOffer.Container.NewItem3.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=140.625, 18.8999996
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.TheirOffer.Container.NewItem3.ItemName [Frame] visible=false selfVisible=true size=142.625, 27
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.TheirOffer.Container.NewItem3.Container.__SupremeItemValue [TextLabel] visible=false selfVisible=true size=52, 16 text="T1"
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.TheirOffer.Container.NewItem4 [Frame] visible=false selfVisible=false size=148.625, 135
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.TheirOffer.Container.NewItem4.Tags.Unique.PlayerName [TextLabel] visible=false selfVisible=true size=140.625, 18.8999996
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.TheirOffer.Container.NewItem4.ItemName [Frame] visible=false selfVisible=true size=142.625, 27
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.TheirOffer.ItemBackground [Frame] visible=false selfVisible=true size=594.5, 135
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.TheirOffer.ItemBackground.ItemGridLayout [UIGridLayout] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.TheirOffer.ItemBackground.NewItem [Frame] visible=false selfVisible=true size=148.625, 135
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.__SupremeTradeVerdict [TextLabel] visible=false selfVisible=true size=680.799988, 22 text="ПРЕДВАРИТЕЛЬНО • РОВНЫЙ ОБМЕН 0"
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Trade.__SupremeTradeAdvice [TextLabel] visible=false selfVisible=true size=695.599976, 18 text="Итог рассчитан по Value • предметы без Value/Tier не учтены"
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items [Frame] visible=false selfVisible=false size=740, 302
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Tabs.Weapons [Frame] visible=false selfVisible=true size=185, 60.4000015
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Tabs.Weapons.View [TextButton] visible=false selfVisible=true size=185, 57.4000015
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Tabs.Weapons.ViewBorder [Frame] visible=false selfVisible=true size=185, 60.4000015
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Tabs.Weapons.DontView [Frame] visible=false selfVisible=true size=185, 60.4000015
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Tabs.Weapons.TabName [TextLabel] visible=false selfVisible=true size=157.25, 48.3200035 text="Weapons"
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Tabs.Pets [Frame] visible=false selfVisible=true size=185, 60.4000015
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Tabs.Pets.View [TextButton] visible=false selfVisible=true size=185, 57.4000015
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Tabs.Pets.ViewBorder [Frame] visible=false selfVisible=false size=185, 60.4000015
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Tabs.Pets.DontView [Frame] visible=false selfVisible=true size=185, 60.4000015
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Tabs.Pets.TabName [TextLabel] visible=false selfVisible=true size=157.25, 33.2200012 text="Pets"
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Main.Weapons [Frame] visible=false selfVisible=true size=734, 241.600006
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Main.Weapons.Items [Frame] visible=false selfVisible=true size=734, 241.600006
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Main.Weapons.Items.Container.Current.Container.NewItem [Frame] visible=false selfVisible=true size=235.761002, 220
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Main.Weapons.Items.Container.Current.Container.NewItem.Container.TradeAmount [TextLabel] visible=false selfVisible=true size=229.761002, 175.5
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Main.Weapons.Items.Container.Current.Container.NewItem.Container.__SupremeItemValue [TextLabel] visible=false selfVisible=true size=52, 16 text="T1"
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Main.Weapons.Items.Container.Current.Container.NewItem.ItemName [Frame] visible=false selfVisible=true size=229.761002, 38.5
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Main.Weapons.Items.Container.Current.ItemSizer [Frame] visible=false selfVisible=true size=183.5, 220.200012
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Main.Pets [Frame] visible=false selfVisible=false size=734, 241.600006
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Main.Pets.Items [Frame] visible=false selfVisible=true size=734, 241.600006
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Main.Pets.Items.Container.Current.Container.NewItem [Frame] visible=false selfVisible=true size=235.761002, 220
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Main.Pets.Items.Container.Current.Container.NewItem.Container.TradeAmount [TextLabel] visible=false selfVisible=true size=229.761002, 175.5
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Main.Pets.Items.Container.Current.Container.NewItem.Container.__SupremeItemValue [TextLabel] visible=false selfVisible=true size=52, 16 text="T1"
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Main.Pets.Items.Container.Current.Container.NewItem.ItemName [Frame] visible=false selfVisible=true size=229.761002, 38.5
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.Main.Pets.Items.Container.Current.ItemSizer [Frame] visible=false selfVisible=true size=183.5, 220.200012
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Items.WarningMessage.Container.TextLabel [TextLabel] visible=false selfVisible=true size=705, 35.9039993 text="Your account or device is not eligible to trade some items."
+NODE Players.LiberatorDelaet.PlayerGui.TradeGUI_Phone.Container.Processing.TextLabel [TextLabel] visible=false selfVisible=true size=740, 45.3000031 text="PROCESSING TRADE..."
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.FriendsOnline.PC.Main.Content.Container.Frame.Frame.Player [Frame] visible=false selfVisible=true size=182.799988, 25.0799999
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.FriendsOnline.PC.Main2.Content.Container.Frame.Nikilis.Player [Frame] visible=false selfVisible=true size=182.799988, 25.0799999
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.FriendsOnline.PC.Main2.Content.Container.Frame.Zyleak.Player [Frame] visible=false selfVisible=true size=182.299988, 25.0799999
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.FriendsOnline.PC.Main2.Content.Container.Frame.Offline.Player [Frame] visible=false selfVisible=true size=182.299988, 25.0799999
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.FriendsOnline.PC.Main2.Content.Container.Frame.ThinGroup.Player [Frame] visible=false selfVisible=true size=182.299988, 25.0799999
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.FriendsOnline.PC.Main2.Content.Container.Frame.GroupedServer.Frame.Player [Frame] visible=false selfVisible=true size=181.299988, 23.7229195
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.ModeScript.Archive.Standard.Info.PlayerCount [Frame] visible=false selfVisible=false size=0, 0
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.ModeScript.Archive.Standard.Info.ModeIcon.UIFlexItem [UIFlexItem] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.ModeScript.Archive.Vampire.Info.PlayerCount [Frame] visible=false selfVisible=false size=0, 0
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.ModeScript.Archive.Vampire.Info.ModeIcon.UIFlexItem [UIFlexItem] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.ModeScript.Archive.Disguises.Info.PlayerCount [Frame] visible=false selfVisible=false size=0, 0
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.ModeScript.Archive.Disguises.Info.ModeIcon.UIFlexItem [UIFlexItem] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.ModeScript.Archive.Assassin.Info.PlayerCount [Frame] visible=false selfVisible=false size=0, 0
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.ModeScript.Archive.Assassin.Info.ModeIcon.UIFlexItem [UIFlexItem] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.ModeScript.Archive.Assassin.PlayerCount [Frame] visible=false selfVisible=false size=1.99800003, 3.60000014
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.ModeScript.Archive.Assassin.ModeInfo.Frame.TextLabel [TextLabel] visible=false selfVisible=true size=14.0039997, 2.80560017 text="• All cosmetics enabled (Radios, Pets, etc)"
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.ModeScript.Archive.Disguises.PlayerCount [Frame] visible=false selfVisible=false size=1.99800003, 3.60000014
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.ModeScript.Archive.Disguises.ModeInfo.Frame.TextLabel [TextLabel] visible=false selfVisible=true size=14.0039997, 2.80560017 text="• Radios and Pets are disabled"
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.ModeScript.Archive.Standard.PlayerCount [Frame] visible=false selfVisible=false size=1.99800003, 3.60000014
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.ModeScript.Archive.Standard.ModeInfo.Frame.TextLabel [TextLabel] visible=false selfVisible=true size=14.0039997, 2.80560017 text="• All cosmetics enabled (Radios, Pets, etc)"
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.ModeScript.ListItem [TextLabel] visible=false selfVisible=true size=0, 24 text="• Full XP and Coins"
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.ModeScript.ListItem.UIFlexItem [UIFlexItem] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.ModeScript.ModeOverlay.ModeInfo.ModeList.UIFlexItem [UIFlexItem] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.ModeScript.ModeOverlay.ModeInfo.UIFlexItem [UIFlexItem] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.ModeScript.ModeFrame.Info.PlayerCount [Frame] visible=false selfVisible=false size=0, 0
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.ModeScript.ModeFrame.Info.ModeIcon.UIFlexItem [UIFlexItem] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.Overlay.Container.Standard.ModeInfo.ModeList.UIFlexItem [UIFlexItem] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.Overlay.Container.Standard.ModeInfo.ModeList.ListItem [TextLabel] visible=false selfVisible=true size=255.420044, 24 text="• Standard MM2 Gamemode"
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.Overlay.Container.Standard.ModeInfo.ModeList.ListItem.UIFlexItem [UIFlexItem] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.Overlay.Container.Standard.ModeInfo.UIFlexItem [UIFlexItem] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.Overlay.Container.Disguises.ModeInfo.ModeList.UIFlexItem [UIFlexItem] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.Overlay.Container.Disguises.ModeInfo.ModeList.ListItem [TextLabel] visible=false selfVisible=true size=255.420044, 23.7333374 text="• Standard MM2 Gamemode"
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.Overlay.Container.Disguises.ModeInfo.ModeList.ListItem.UIFlexItem [UIFlexItem] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.Overlay.Container.Disguises.ModeInfo.UIFlexItem [UIFlexItem] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.Overlay.Container.Assassin.ModeInfo.ModeList.UIFlexItem [UIFlexItem] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.Overlay.Container.Assassin.ModeInfo.ModeList.ListItem [TextLabel] visible=false selfVisible=true size=255.420044, 23.7333374 text="• Custom game mode"
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.Overlay.Container.Assassin.ModeInfo.ModeList.ListItem.UIFlexItem [UIFlexItem] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.Overlay.Container.Assassin.ModeInfo.UIFlexItem [UIFlexItem] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.Container.Modes.UIFlexItem [UIFlexItem] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.Container.Modes.Standard.Info.PlayerCount [Frame] visible=false selfVisible=false size=0, 0
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.Container.Modes.Standard.Info.ModeIcon.UIFlexItem [UIFlexItem] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.Container.Modes.Disguises.Info.PlayerCount [Frame] visible=false selfVisible=false size=0, 0
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.Container.Modes.Disguises.Info.ModeIcon.UIFlexItem [UIFlexItem] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.Container.Modes.Assassin.Info.PlayerCount [Frame] visible=false selfVisible=false size=0, 0
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.GameModes.Container.Modes.Assassin.Info.ModeIcon.UIFlexItem [UIFlexItem] visible=false
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.Duels.DuelManagerScript.RoundPlayer [Frame] visible=true selfVisible=true size=-4, 0
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.Duels.DuelManagerScript.RoundPlayer.PlayerName [TextLabel] visible=true selfVisible=true size=4, 20 text="Nikilis"
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.Duels.DuelManagerScript.RoundPlayer.Weapons [Frame] visible=true selfVisible=true size=4, 0
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.Duels.DuelManagerScript.TeamPlayer [Frame] visible=true selfVisible=true size=-4, 0
+NODE Players.LiberatorDelaet.PlayerGui.CrossPlatform.Duels.DuelManagerScript.TeamPlayer.Weapon [Frame] visible=true selfVisible=true size=3, 5
+Status: ok
+Core self-tests: passed
+Load time: 13.82s
+Values source: https://www.supremevalues.com/mm2/
+Pages fetched: 14/14
+Pages parsed: 14
+Supreme entries: 979
+Supreme tier entries: 536
+NUMERIC ITEMS WITH VALUE >= 1: UNIQUE=433, RAW=443, DUPLICATES=10, VALUE_CONFLICTS=10, BY_CATEGORY={"uniques":1,"legendaries":39,"commons":59,"ancients":15,"pets":33,"godlies":130,"misc":9,"vintages":10,"uncommons":44,"rares":40,"chromas":53}
+Value entries by category: {"uniques":1,"legendaries":80,"commons":287,"ancients":15,"pets":73,"godlies":130,"misc":13,"vintages":10,"uncommons":185,"rares":132,"chromas":53}
+Reference-page value cards (not mapped as single items): {"sets":115,"untradables":0,"evos":0}
+All page card counts: {"uniques":105,"misc":13,"legendaries":80,"sets":115,"untradables":241,"ancients":16,"pets":77,"commons":291,"godlies":130,"rares":132,"vintages":10,"uncommons":185,"chromas":53,"evos":16}
+MM2 DB source: ReplicatedStorage.Database.Sync
+Local values cache: saved
+Values data timestamp: 2026-11-30 16:04:35
+Automatic refresh: every 900 seconds while the script is running
+Refresh countdown: 892s
+MM2 database: ReplicatedStorage.Database.Sync is re-read on each values refresh
+MM2 weapon records: 1040
+MM2 pet records: 86
+Matched item records: 959
+SUPREME NUMERIC MAPPING COVERAGE (Value >= 1): 429/433 unique source items matched unambiguously
+UNMATCHED SUPREME NUMERIC ITEMS (top 60): 4 total
+godlies: Batwing = 1,000,000 [NO_UNIQUE_MAPPING; candidates=1; eligible=1; DB=i:Scythe:Batwing[Ancient/Knife/Year=2018/Event=Halloween]; year=; event=; metadata=1>1>1; resolved=none; occupied=i:Scythe <- ancients:Batwing = 40 [sourceKey=ancients:batwing]]
+godlies: Black Luger = 1,000,000 [NO_DB_NAME_CANDIDATE; candidates=0; eligible=0; DB=; year=; event=; metadata=0>0>0; resolved=none; occupied=none]
+misc: Green Papers = 2 [METADATA_YEAR_MISMATCH; candidates=1; eligible=1; DB=i:WrapPaperBoxGreen:Box of Green Wrapping Paper[Christmas/Misc/Year=2017/Event=Christmas]; year=2016; event=Christmas; metadata=1>0>0; resolved=none; occupied=none]
+pets: <3 = 7 [AMBIGUOUS_MATCH; candidates=2; eligible=2; DB=p:<3:<3[Common/Pet]; p:HeartBalloon:<3[Common/Pet]; year=2016; event=Valentine; metadata=2>2>2; resolved=none; occupied=none]
+Icon mappings: 1239
+Fetch methods: {"request":14}
+Failed pages: none
+Last error: none
+
+Hop server: Ready to find a new public server
+
+Trade scan status: completed
+Trade scan error: none
+Trade GUI lifecycle: TRADE_GUI_PRESENT_DISABLED | TradeGUI(enabled=false,tradeFrame=true,tradeVisible=false,yourOffer=true,theirOffer=true) ; TradeGUI_Phone(enabled=false,tradeFrame=true,tradeVisible=false,yourOffer=true,theirOffer=true)
+CURRENT TRADE:
+No active trade detected. Trade UI: TRADE_GUI_PRESENT_DISABLED | TradeGUI(enabled=false,tradeFrame=true,tradeVisible=false,yourOffer=true,theirOffer=true) ; TradeGUI_Phone(enabled=false,tradeFrame=true,tradeVisible=false,yourOffer=true,theirOffer=true)
+
+CURRENT INVENTORY:
+InventoryModule: loaded | Data entries: 132 | Missing frames: 0 | Frames: 132 | Visible: 0 | GUI cards: 132 | GUI valued: 8/561 | Groups: 5 | GUI: InventoryModule.GUI.MyInventory.Main.Weapons.Items + Pets.Items | Data path: MyInventory.Data.Weapons[group][itemId].Frame | Frame refs: parented=132, detached=0, visible=0 | samples=BloodKnife=>Main.Weapons.Items.Container.Classic.Container.NewItem{Visible=true}; Lucky=>Main.Weapons.Items.Container.Classic.Container.NewItem{Visible=true}; Fanta=>Main.Weapons.Items.Container.Classic.Container.NewItem{Visible=true}; Bit=>Main.Weapons.Items.Container.Classic.Container.NewItem{Visible=true}; Kool=>Main.Weapons.Items.Container.Classic.Container.NewItem{Visible=true}; Pepper=>Main.Weapons.Items.Container.Classic.Container.NewItem{Visible=true}; Doritos=>Main.Weapons.Items.Container.Classic.Container.NewItem{Visible=true}; Aid=>Main.Weapons.Items.Container.Classic.Container.NewItem{Visible=true} | GUI structure: Type=Frame | InferredFromFrame=true | Descendants=4701 | Classes={"LocalScript":1,"UIPadding":1,"TextBox":4,"UICorner":11,"UIGradient":2,"UIAspectRatioConstraint":1,"ImageButton":15,"UIListLayout":30,"UIGridLayout":10,"TextLabel":1742,"UIStroke":9,"TextButton":631,"Frame":1359,"ScrollingFrame":12,"ImageLabel":873} | Samples=Main.Weapons.Actions.ActionContainer.Craft.Item1=no-image; Main.Weapons.Actions.ActionContainer.Craft.Item1.ItemName; Main.Weapons.Actions.ActionContainer.Craft.Item2=no-image; Main.Weapons.Actions.ActionContainer.Craft.Item2.ItemName; Main.Weapons.Actions.ActionContainer.Craft.Item3=no-image; Main.Weapons.Actions.ActionContainer.Craft.Item3.ItemName; Main.Weapons.Actions.ActionContainer.Craft.Item4=no-image; Main.Weapons.Actions.ActionContainer.Craft.Item4.ItemName; Main.Weapons.Actions.ActionContainer.Craft.Result=no-image; Main.Weapons.Actions.ActionContainer.Craft.Result.ItemName; Main.Weapons.Actions.ActionContainer.Craft.Confirm=no-image; Main.Weapons.Actions.ActionContainer.Recycle.Item5=no-image; Main.Weapons.Actions.ActionContainer.Recycle.Item5.ItemName; Main.Weapons.Actions.ActionContainer.Recycle.Item1=no-image; Main.Weapons.Actions.ActionContainer.Recycle.Item1.ItemName; Main.Weapons.Actions.ActionContainer.Recycle.Item3=no-image; Main.Weapons.Actions.ActionContainer.Recycle.Item3.ItemName; Main.Weapons.Actions.ActionContainer.Recycle.Item4=no-image | Numeric threshold: > 0 | Numeric total: 175 | Tier items: 550 | Valued: 8/561 | PlayerGui: TradeGUI=false, SpawnFade=true, CameraFade=true, Scoreboard=true, InteractGUI=false, TouchInteractButtons=true, TradeGUI_Phone=false, CrossPlatform=true, Scoreboard_Phone=true, GameTopbar=true, GameplayControlsUI=true, InputContext=true, BackpackUI=true, Fade=true, TouchGui=true, MainGUI=true, SupremeTradeText=true
+Inventory scan attempts: 13
+Inventory scan status: completed
+Inventory scan error: none
+INVENTORY VALUE COVERAGE (all visible item types):
+VALUED=8, NO_VALUE=3, TIER_ONLY=550, ZERO_VALUE=0, UNIQUE=132
+Default Gun [x1]=NO_VALUE not mapped | icon=197518111
+Default Knife [x1]=NO_VALUE not mapped | icon=584555920
+Love [x1]=NO_VALUE not mapped | icon=196750845
+Adurite [x1]=TIER x4 T1 Commons | icon=175668921
+Balloons [x7]=TIER x2 T1 Commons | icon=18323751962
+Bats [x22]=TIER x3 T1 Uncommons | icon=97796748868270
+Bats [x2]=TIER x2 T1 Commons | icon=104747488009018
+Bear [x1]=TIER x3 T1 Commons | icon=3215087365
+Big Kill [x1]=TIER x1 T1 Common | icon=162669041
+Biogun [x4]=TIER x4 T1 Commons | icon=4659627458
+Bit [x1]=TIER x1 T1 Common | icon=238549030
+Blossom [x4]=TIER x2 T1 Uncommons | icon=110160120309916
+Bluesteel [x1]=TIER x4 T1 Commons | icon=162668203
+Bombs [x48]=TIER x2 T1 Commons | icon=87044885626913
+Bramble [x10]=TIER x3 T1 Commons | icon=100301080549948
+Brown [x2]=TIER x1 T1 Common | icon=473625645
+Bullets [x32]=TIER x2 T1 Commons | icon=135993253228227
+Camo [x1]=TIER x4 T1 Commons | icon=160024789
+Camo [x4]=TIER x4 T1 Commons | icon=3183606225
+Candy Corn [x1]=TIER x3 T1 Commons | icon=129781304866793
+Candy Corn [x17]=TIER x3 T1 Commons | icon=76239234099948
+Candy Corn [x2]=TIER x2 T1 Commons | icon=117473869340749
+CandyCorn [x27]=TIER x2 T1 Commons | icon=129860191945341
+Cardboard [x5]=TIER x1 T1 Common | icon=235366729
+Carrot [x1]=TIER x3 T1 Uncommons | icon=16960082652
+Carrots [x3]=TIER x3 T1 Commons | icon=76914260444878
+Cat [x1]=TIER x1 T1 Common | icon=3215085475
+Catseye [x1]=TIER x3 T1 Legendaries | icon=76987905535653
+Cherries [x10]=TIER x2 T1 Commons | icon=96164363513384
+Clown [x4]=TIER x1 T1 Common | icon=4659627976
+Clownfish [x5]=TIER x2 T1 Commons | icon=18322197952
+Clownfish [x1]=TIER x3 T1 Commons | icon=18322183619
+Coconut [x5]=TIER x2 T1 Commons | icon=75237025203058
+Combat [x6]=TIER x1 T1 Common | icon=3183604570
+Copper [x5]=TIER x1 T1 Common | icon=3183605392
+Curse [x1]=TIER x3 T1 Rares | icon=11254123390
+Dog [x1]=TIER x1 T1 Common | icon=3215085821
+Drool [x16]=TIER x2 T1 Uncommons | icon=98538217869001
+Drool [x1]=TIER x3 T1 Uncommons | icon=127882805300276
+Duckies [x10]=TIER x2 T1 Commons | icon=124567820488562
+Elitey [x1]=TIER x1 T1 Uncommon | icon=357525407
+Floatie [x4]=TIER x3 T1 Uncommons | icon=18322194067
+Floral [x5]=TIER x2 T1 Uncommons | icon=107508982214346
+Floral [x4]=TIER x2 T1 Rares | icon=18323751219
+Fragile [x1]=TIER x2 T1 Uncommons | icon=12965294432
+Frostbird [x1]=TIER x3 T1 Legendaries | icon=2669820759
+Gingerbread [x1]=TIER x2 T1 Uncommons | icon=134478959354477
+Glow [x9]=TIER x2 T1 Uncommons | icon=103256722738134
+Glowy [x1]=TIER x3 T1 Uncommons | icon=15091403551
+Graffiti [x1]=TIER x3 T1 Commons | icon=4659634630
+Hardened [x3]=TIER x1 T1 Common | icon=3183605810
+Haunted House [x8]=TIER x3 T1 Uncommons | icon=88703397021163
+Heartbreak [x4]=TIER x2 T1 Rares | icon=79235438948261
+Hearts [x8]=TIER x2 T1 Commons | icon=99939659856909
+Hexed [x14]=TIER x2 T1 Uncommons | icon=131817568341292
+High Tech [x2]=TIER x3 T1 Commons | icon=4659635055
+Hot Chocolate [x2]=TIER x3 T1 Commons | icon=133307062463653
+Ice Phoenix [x1]=TIER x3 T1 Legendaries | icon=1268829924
+Igloo [x1]=TIER x2 T1 Commons | icon=73203940450745
+Iron [x1]=TIER x1 T1 Common | icon=160201541
+Jellyfish [x1]=TIER x2 T1 Uncommons | icon=18322181701
+Jigsaw [x1]=TIER x4 T1 Commons | icon=365569126
+Juice [x4]=TIER x1 T1 Common | icon=203807397
+Kraken [x1]=TIER x2 T1 Rares | icon=116059045830205
+Lava [x1]=TIER x3 T1 Uncommons | icon=131417913843701
+Leaf [x5]=TIER x1 T1 Common | icon=4659636452
+Leaves [x2]=TIER x2 T1 Commons | icon=73486056426142
+Lights [x1]=TIER x2 T1 Commons | icon=104258636970738
+Lights [x1]=TIER x2 T1 Commons | icon=71228862432065
+Lucky [x1]=TIER x4 T1 Commons | icon=365569265
+Meadow [x1]=TIER x3 T1 Uncommons | icon=107321881182350
+Monster [x1]=TIER x3 T1 Uncommons | icon=109292073070223
+Neon [x1]=TIER x2 T1 Rares | icon=134429631587448
+Neopolitan [x4]=TIER x2 T1 Uncommons | icon=73980008491741
+Orange [x1]=TIER x1 T1 Common | icon=473626025
+Ornaments [x1]=TIER x2 T1 Uncommons | icon=132504094164819
+Paws [x5]=TIER x2 T1 Uncommons | icon=120089556380493
+Pier [x4]=TIER x2 T1 Rares | icon=127570773123670
+Pirate [x2]=TIER x4 T1 Commons | icon=3183639867
+Plaid [x12]=TIER x2 T1 Commons | icon=121681210724670
+Popsicle [x3]=TIER x2 T1 Uncommons | icon=18322191060
+Pumpkin [x1]=TIER x2 T1 Legendaries | icon=314773056
+Pumpkin [x1]=TIER x3 T1 Uncommons | icon=4213215455
+Pumpkin [x1]=TIER x1 T1 Common | icon=7808170514
+Purple [x1]=TIER x4 T1 Uncommons | icon=473626740
+Rainbow [x1]=TIER x4 T1 Uncommons | icon=159747377
+Raven [x15]=TIER x2 T1 Rares | icon=118998301681341
+Sand [x14]=TIER x2 T1 Commons | icon=138109619662236
+Sandy [x3]=TIER x2 T1 Commons | icon=18323752709
+Santa [x1]=TIER x3 T1 Commons | icon=1268703618
+Scarytree [x19]=TIER x2 T1 Commons | icon=111565010485529
+Serpent [x3]=TIER x3 T1 Legendaries | icon=134945464741168
+Shaded [x7]=TIER x1 T1 Common | icon=4659636085
+Skelly [x6]=TIER x3 T1 Uncommons | icon=138633100901651
+Skulls [x16]=TIER x2 T1 Commons | icon=81097195353289
+Skyline [x1]=TIER x2 T1 Commons | icon=75608370390005
+Snowball [x2]=TIER x2 T1 Commons | icon=119914093248842
+Soda [x1]=TIER x3 T1 Uncommons | icon=132525981806780
+Space [x1]=TIER x4 T1 Uncommons | icon=3183607442
+Sparkle [x1]=TIER x3 T1 Legendaries | icon=203869110
+Spearmint [x1]=TIER x3 T1 Rares | icon=81352860339620
+Spring [x2]=TIER x2 T1 Rares | icon=16959775902
+Starfish [x5]=TIER x2 T1 Commons | icon=18322176343
+Starry [x1]=TIER x2 T1 Uncommons | icon=130537925107449
+Stickers [x2]=TIER x2 T1 Commons | icon=127489830827583
+Stickers [x1]=TIER x2 T1 Commons | icon=102283625659356
+Stickers [x1]=TIER x2 T1 Commons | icon=120248733900674
+Stickers [x1]=TIER x3 T1 Commons | icon=13944151909
+Stickers [x1]=TIER x2 T1 Commons | icon=83843575465564
+Storm [x2]=TIER x1 T1 Legendary | icon=97369825731567
+Strawberries [x6]=TIER x2 T1 Commons | icon=128646835922561
+Strawberries [x3]=TIER x2 T1 Commons | icon=73897192147749
+Striped [x2]=TIER x2 T1 Commons | icon=118530164125152
+Sunset [x7]=TIER x2 T1 Rares | icon=120907601916735
+Tourist [x9]=TIER x2 T1 Commons | icon=135606903872678
+Turtles [x1]=TIER x2 T1 Uncommons | icon=77271917200992
+Vortex [x1]=TIER x4 T1 Uncommons | icon=235371508
+Waves [x1]=TIER x2 T1 Rares | icon=18322178053
+Wavy [x2]=TIER x3 T1 Commons | icon=16960077712
+Witch's Brew [x1]=TIER x2 T1 Uncommons | icon=108331177567412
+Wolf [x12]=TIER x2 T1 Commons | icon=137524176709656
+Wood [x1]=TIER x2 T1 Commons | icon=15091401811
+Wrapped [x1]=TIER x2 T1 Uncommons | icon=72638846676083
+Yellow [x2]=TIER x1 T1 Common | icon=473625906
+Blood [x1]=VALUED 8 | icon=144307188
+Combat II [x1]=VALUED 10 | icon=4972196241
+Jinglegun [x1]=VALUED 13 | icon=6121678262
+Logchopper [x1]=VALUED 17 | icon=4528268775
+Pearl [x1]=VALUED 75 | icon=18322621319
+Shark [x1]=VALUED 32 | CHROMA | icon=3187421856
+Slasher [x1]=VALUED 15 | icon=3187398274
+Snowflake [x1]=VALUED 5 | icon=1268932977
+TRADE VALUE COVERAGE (all visible offered items):
+VALUED=0, NO_VALUE=0, TIER_ONLY=0, ZERO_VALUE=0, UNIQUE=0
+none
+UNMATCHED INVENTORY (top 25): Default Gun [x1, icon=197518111, DB-name={Item:DefaultGun=Default Gun{type=Gun,rarity=Common,chroma=false}}, DB-icon={Item:DefaultGun=Default Gun{type=Gun,rarity=Common,chroma=false}}] | Default Knife [x1, icon=584555920, DB-name={Item:DefaultKnife=Default Knife{type=Knife,rarity=Common,chroma=false}}, DB-icon={Item:DefaultKnife=Default Knife{type=Knife,rarity=Common,chroma=false}}] | Love [x1, icon=196750845, DB-name={Item:LoveGun=Love{type=Gun,rarity=Uncommon,chroma=false}; Item:Love=Love{type=Knife,rarity=Common,chroma=false}; Item:Love_K_2023=Love{type=Knife,rarity=Common,chroma=false}}, DB-icon={Item:Love=Love{type=Knife,rarity=Common,chroma=false}}]
+UNMATCHED TRADE (top 25): none
