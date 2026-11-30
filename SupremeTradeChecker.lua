@@ -3465,7 +3465,11 @@ end
 -- Deep foreign-profile diagnostics. This is read-only: it inspects visible GUI
 -- and replicated object metadata, but NEVER invokes unknown remotes or requires
 -- unknown profile modules.
+local deepProfileReportCache, deepProfileReportCacheAt = nil, 0
 local function buildForeignProfileDeepReport()
+    if deepProfileReportCache and os.clock() - deepProfileReportCacheAt < 6 then
+        return deepProfileReportCache
+    end
     local rows, seen = {}, {}
     local function add(value)
         if #rows < 280 then table.insert(rows, tostring(value)) end
@@ -3666,7 +3670,9 @@ local function buildForeignProfileDeepReport()
     end
 
     if #rows >= 280 then add("REPORT TRUNCATED at 280 rows; use the open foreign profile and rerun.") end
-    return table.concat(rows, "\n")
+    deepProfileReportCache = table.concat(rows, "\n")
+    deepProfileReportCacheAt = os.clock()
+    return deepProfileReportCache
 end
 
 local function buildDiagnostic()
