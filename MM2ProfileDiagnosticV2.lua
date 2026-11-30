@@ -24,6 +24,7 @@ end
 local report = {}
 local selected = nil
 local lastProbe = "Not run"
+local lastProbeReport = {}
 local probeBusy = false
 local startedAt = os.clock()
 local scanCount = 0
@@ -344,6 +345,10 @@ local function scan()
     inspectProfileModule(selected)
     scanGuiRoots()
     add("Last probe=" .. lastProbe)
+    if #lastProbeReport > 0 then
+        add("--- LAST PROBE DETAILS ---")
+        for _, line in ipairs(lastProbeReport) do add(line) end
+    end
     status.Text = "Scan #" .. scanCount .. " complete. " .. (#report) .. " report lines. Target: " .. (selected and selected.Name or "none")
 end
 
@@ -419,6 +424,8 @@ local function probe()
     end
     -- Re-read the game's own profile module after the official request.
     inspectProfileModule(selected)
+    lastProbeReport = {}
+    for i, line in ipairs(report) do lastProbeReport[i] = line end
     probeBtn.Text = "PROBE SELECTED"
     status.Text = "Probe finished: " .. lastProbe
     probeBusy = false
