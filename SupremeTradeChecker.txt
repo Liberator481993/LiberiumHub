@@ -3461,12 +3461,119 @@ local function buildGuiStructureReport()
     return table.concat(rows, "\n")
 end
 
+-- Server-player inventory discovery (read-only).
+-- InventoryModule.MyInventory is local-player data only. Never display another
+-- player's value until the profile inventory is exposed by a verified game UI/data path.
+local otherInventoryDiscoveryCache, otherInventoryDiscoveryAt = nil, 0
+local function buildOtherInventoryDiscoveryReport()
+    if otherInventoryDiscoveryCache and os.clock() - otherInventoryDiscoveryAt < 8 then
+        return otherInventoryDiscoveryCache
+    end
+    local rows, others = {}, {}
+    for _, target in ipairs(Players:GetPlayers()) do
+        if target ~= player then
+            table.insert(others, target.Name .. " (" .. tostring(target.UserId) .. ")")
+        end
+    end
+    table.sort(others)
+    table.insert(rows, "SERVER PLAYERS (" .. tostring(#others) .. " other): "
+        .. (#others > 0 and table.concat(others, ", ") or "none"))
+
+    local function namedObjects(root, className, patterns, limit)
+        local found = {}
+        local ok, descendants = pcall(function() return root:GetDescendants() end)
+        if not ok then return {"<scan blocked: " .. tostring(descendants) .. ">"} end
+        for _, node in ipairs(descendants) do
+            if node:IsA(className) then
+                local lower = string.lower(node.Name)
+                for _, pattern in ipairs(patterns) do
+                    if string.find(lower, pattern, 1, true) then
+                        table.insert(found, node:GetFullName() .. " [" .. node.ClassName .. "]")
+                        break
+                    end
+                end
+            end
+            if #found >= limit then break end
+        end
+        return found
+    end
+    local patterns = {"profile", "inventory", "inspect", "player", "data"}
+    local remotes = namedObjects(ReplicatedStorage, "RemoteFunction", patterns, 35)
+    local events = namedObjects(ReplicatedStorage, "RemoteEvent", patterns, 35)
+    table.insert(rows, "CANDIDATE REMOTEFUNCTIONS: "
+        .. (#remotes > 0 and table.concat(remotes, " | ") or "none found"))
+    table.insert(rows, "CANDIDATE REMOTEEVENTS: "
+        .. (#events > 0 and table.concat(events, " | ") or "none found"))
+
+    local moduleNames = {}
+    local modules = ReplicatedStorage:FindFirstChild("Modules")
+    if modules then
+        for _, node in ipairs(modules:GetDescendants()) do
+            if node:IsA("ModuleScript") then
+                local lower = string.lower(node.Name)
+                if string.find(lower, "profile", 1, true)
+                    or string.find(lower, "inventory", 1, true)
+                    or string.find(lower, "inspect", 1, true) then
+                    table.insert(moduleNames, node:GetFullName())
+                    if #moduleNames >= 30 then break end
+                end
+            end
+        end
+    end
+    table.insert(rows, "PROFILE/INVENTORY MODULES: "
+        .. (#moduleNames > 0 and table.concat(moduleNames, " | ") or "none found"))
+
+    local module = state.inventoryModule
+    if type(module) == "table" then
+        local keys = {}
+        for key, value in pairs(module) do
+            table.insert(keys, tostring(key) .. ":" .. type(value))
+            if #keys >= 80 then break end
+        end
+        table.sort(keys)
+        table.insert(rows, "INVENTORYMODULE EXPORTED KEYS: " .. table.concat(keys, ", "))
+    else
+        table.insert(rows, "INVENTORYMODULE EXPORTED KEYS: module not loaded")
+    end
+
+    local profileNodes = {}
+    for _, root in ipairs(playerGui:GetChildren()) do
+        if root:IsA("LayerCollector") and (not root:IsA("ScreenGui") or root.Enabled) then
+            for _, node in ipairs(root:GetDescendants()) do
+                local lower = string.lower(node.Name)
+                local relevant = string.find(lower, "profile", 1, true)
+                    or string.find(lower, "inspect", 1, true)
+                    or string.find(lower, "inventory", 1, true)
+                    or string.find(lower, "player", 1, true)
+                if relevant then
+                    local detail = node:GetFullName() .. " [" .. node.ClassName .. "]"
+                    if node:IsA("GuiObject") then detail = detail .. " visible=" .. tostring(node.Visible) end
+                    if node:IsA("TextLabel") or node:IsA("TextButton") then
+                        local labelText = clean(node.Text)
+                        if labelText ~= "" then detail = detail .. ' text="' .. labelText:sub(1, 60) .. '"' end
+                    end
+                    table.insert(profileNodes, detail)
+                    if #profileNodes >= 90 then break end
+                end
+            end
+        end
+        if #profileNodes >= 90 then break end
+    end
+    table.insert(rows, "PROFILE/PLAYER/INVENTORY GUI NODES:"
+        .. (#profileNodes > 0 and "\n" .. table.concat(profileNodes, "\n") or "none detected"))
+    table.insert(rows, "SAFETY: unknown remotes were not invoked; other-player values are never guessed.")
+    otherInventoryDiscoveryCache = table.concat(rows, "\n")
+    otherInventoryDiscoveryAt = os.clock()
+    return otherInventoryDiscoveryCache
+end
+
 local function buildDiagnostic()
     local lines = {
         "SUPREME TRADE CHECKER — PULSEHUB MAPPING",
         "Time: " .. os.date("%Y-%m-%d %H:%M:%S"),
         "RUNTIME / EXECUTOR CAPABILITIES:\n" .. buildRuntimeEnvironmentReport(),
         "PLAYERGUI STRUCTURE SNAPSHOT (filtered nodes):\n" .. buildGuiStructureReport(),
+        "OTHER-PLAYER INVENTORY DISCOVERY:\\n" .. buildOtherInventoryDiscoveryReport(),
         "Status: " .. tostring(state.status),
         "Core self-tests: " .. tostring(state.selfTestStatus),
         "Load time: " .. string.format("%.2f", tonumber(state.loadDuration) or 0) .. "s",
