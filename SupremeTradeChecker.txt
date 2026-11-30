@@ -3496,6 +3496,255 @@ task.spawn(function()
     end
 end)
 
+
+
+-- Server player totals: attach compact values to MM2's native mobile
+-- Leaderboard rows (the panel opened from the + button). No replacement UI.
+local serverTotals = {
+    cache = {},
+    pending = {},
+    queue = {},
+    running = false,
+    lastRows = {}
+}
+
+local function totalFromPlayerProfile(profile)
+    if type(profile) ~= "table"
+        or type(profile.Weapons) ~= "table"
+        or type(profile.Weapons.Owned) ~= "table"
+        or type(profile.Pets) ~= "table"
+        or type(profile.Pets.Owned) ~= "table" then
+        return nil, "inventory payload incomplete"
+    end
+    if type(state.mapped) ~= "table" or type(state.mapped.byKey) ~= "table" then
+        return nil, "Supreme mapping unavailable"
+    end
+
+    local total, known, itemCount, unknown, tierCount = 0, 0, 0, 0, 0
+    local function addOwned(kind, owned)
+        local prefix = kind == "Pets" and "p:" or "i:"
+        for itemId, rawAmount in pairs(owned) do
+            local amount = tonumber(rawAmount)
+            if not amount or amount ~= amount or amount < 1
+                or amount >= math.huge or amount > 1000000 then
+                amount = 1
+            end
+            amount = math.floor(amount)
+            itemCount = itemCount + amount
+            local mapped = state.mapped.byKey[prefix .. tostring(itemId)]
+            if not mapped then
+                -- Some builds encode the ID in the value instead of the key.
+                mapped = state.mapped.byKey[prefix .. tostring(rawAmount)]
+            end
+            if not mapped then
+                unknown = unknown + amount
+            elseif isTrackedValue(mapped.v) then
+                total, known = addNumericValue(total, known, mapped.v, amount)
+            elseif hasTierValue(mapped.t) then
+                tierCount = tierCount + amount
+            else
+                unknown = unknown + amount
+            end
+        end
+    end
+
+    addOwned("Weapons", profile.Weapons.Owned)
+    addOwned("Pets", profile.Pets.Owned)
+
+    -- Unique/evolution items are separate from Owned in MM2 profile payloads.
+    if type(profile.Uniques) == "table" then
+        for _, unique in pairs(profile.Uniques) do
+            if type(unique) == "table" and unique.BaseItem then
+                itemCount = itemCount + 1
+                local mapped = state.mapped.byKey["i:" .. tostring(unique.BaseItem)]
+                if mapped and isTrackedValue(mapped.v) then
+                    total, known = addNumericValue(total, known, mapped.v, 1)
+                elseif mapped and hasTierValue(mapped.t) then
+                    tierCount = tierCount + 1
+                else
+                    unknown = unknown + 1
+                end
+            end
+        end
+    end
+
+    if known == 0 and unknown > 0 then
+        return nil, "no exact Supreme matches"
+    end
+    return {
+        total = total,
+        known = known,
+        items = itemCount,
+        partial = unknown > 0 or tierCount > 0,
+        unknown = unknown,
+        tier = tierCount
+    }
+end
+
+local function getServerPlayerList()
+    local roots = {playerGui}
+    pcall(function()
+        local core = game:GetService("CoreGui")
+        if core then table.insert(roots, core) end
+    end)
+
+    for _, root in ipairs(roots) do
+        if root then
+            for _, node in ipairs(root:GetDescendants()) do
+                if node.Name == "Leaderboard" then
+                    local container = node:FindFirstChild("Container")
+                    local list = container and container:FindFirstChild("PlayerList")
+                    if list and list:IsA("GuiObject") then
+                        return node, list
+                    end
+                end
+            end
+        end
+    end
+    return nil, nil
+end
+
+local function isPlayerListVisible(list, leaderboard)
+    if not list or not leaderboard then return false end
+    local current = list
+    while current do
+        if current:IsA("GuiObject") and not current.Visible then return false end
+        if current:IsA("ScreenGui") and not current.Enabled then return false end
+        if current == playerGui then break end
+        current = current.Parent
+    end
+    current = leaderboard
+    while current do
+        if current:IsA("GuiObject") and not current.Visible then return false end
+        if current:IsA("ScreenGui") and not current.Enabled then return false end
+        if current == playerGui then break end
+        current = current.Parent
+    end
+    return true
+end
+
+local function getOrCreatePlayerTotalLabel(row)
+    local label = row:FindFirstChild("__SupremePlayerTotal")
+    if label and not label:IsA("TextLabel") then
+        label:Destroy()
+        label = nil
+    end
+    if not label then
+        label = Instance.new("TextLabel")
+        label.Name = "__SupremePlayerTotal"
+        label.BackgroundColor3 = Color3.fromRGB(25, 28, 36)
+        label.BackgroundTransparency = 0.12
+        label.BorderSizePixel = 0
+        label.AnchorPoint = Vector2.new(1, 0.5)
+        label.Position = UDim2.new(1, -8, 0.5, 0)
+        label.Size = UDim2.new(0, 82, 0, 21)
+        label.Font = Enum.Font.GothamSemibold
+        label.TextSize = 11
+        label.TextColor3 = Color3.fromRGB(218, 224, 238)
+        label.TextStrokeTransparency = 1
+        label.TextXAlignment = Enum.TextXAlignment.Center
+        label.TextYAlignment = Enum.TextYAlignment.Center
+        label.TextTruncate = Enum.TextTruncate.AtEnd
+        label.Active = false
+        label.Selectable = false
+        label.ZIndex = 100
+        label.Parent = row
+        local corner = Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(0, 7)
+        corner.Parent = label
+    end
+    return label
+end
+
+local function updateServerPlayerRows()
+    local leaderboard, list = getServerPlayerList()
+    if not list or not isPlayerListVisible(list, leaderboard) then return end
+
+    for _, row in ipairs(list:GetChildren()) do
+        if not row:IsA("GuiObject") then continue end
+        local nameFrame = row:FindFirstChild("UsernameFrame")
+        local playerLabel = nameFrame and nameFrame:FindFirstChild("PlayerLabel")
+        local actionButton = row:FindFirstChild("ActionButton")
+        local target = Players:FindFirstChild(row.Name)
+        if not (playerLabel and actionButton and target and target ~= player) then
+            continue
+        end
+
+        local label = getOrCreatePlayerTotalLabel(row)
+        local cached = serverTotals.cache[target.UserId]
+        if cached and cached.expires > os.clock() then
+            if cached.result then
+                local prefix = cached.result.partial and "~" or ""
+                label.Text = "Total " .. prefix .. formatValue(cached.result.total)
+                label.TextColor3 = cached.result.partial
+                    and Color3.fromRGB(255, 205, 115)
+                    or Color3.fromRGB(126, 235, 190)
+            else
+                label.Text = "N/A"
+                label.TextColor3 = Color3.fromRGB(190, 195, 205)
+            end
+        else
+            label.Text = serverTotals.pending[target.UserId] and "..." or "Total ..."
+            label.TextColor3 = Color3.fromRGB(190, 205, 230)
+            if not serverTotals.pending[target.UserId] then
+                serverTotals.pending[target.UserId] = true
+                table.insert(serverTotals.queue, target)
+            end
+        end
+    end
+
+    if not serverTotals.running and #serverTotals.queue > 0 then
+        serverTotals.running = true
+        task.spawn(function()
+            while #serverTotals.queue > 0 and not stopped do
+                local target = table.remove(serverTotals.queue, 1)
+                if target and target.Parent == Players then
+                    local result, failure
+                    if state.status ~= "ok" or not state.mapped then
+                        failure = "Supreme values not ready"
+                    else
+                        local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+                        local extras = remotes and remotes:FindFirstChild("Extras")
+                        local remote = extras and extras:FindFirstChild("GetFullInventory")
+                        if not remote or not remote:IsA("RemoteFunction") then
+                            failure = "MM2 profile remote unavailable"
+                        else
+                            local ok, payload = pcall(function()
+                                return remote:InvokeServer(target)
+                            end)
+                            if ok then
+                                result, failure = totalFromPlayerProfile(payload)
+                            else
+                                failure = tostring(payload)
+                            end
+                        end
+                    end
+
+                    serverTotals.cache[target.UserId] = {
+                        result = result,
+                        error = failure,
+                        expires = os.clock() + (result and 120 or 30)
+                    }
+                    serverTotals.pending[target.UserId] = nil
+                    updateServerPlayerRows()
+                elseif target then
+                    serverTotals.pending[target.UserId] = nil
+                end
+                task.wait(0.75)
+            end
+            serverTotals.running = false
+        end)
+    end
+end
+
+task.spawn(function()
+    while not stopped do
+        pcall(updateServerPlayerRows)
+        task.wait(0.45)
+    end
+end)
+
+
 print("[Supreme Trade Checker] PulseHub-style item mapping loaded.")
 
 end
