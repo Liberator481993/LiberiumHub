@@ -155,6 +155,7 @@ local state = {
     latestTrade = "No active trade detected.",
     tradeScanStatus = "not scanned",
     tradeScanError = "none",
+    tradeGuiDiagnostics = "not scanned",
     latestInventory = "Inventory not scanned yet.",
     unmatchedInventory = {},
     unmatchedTrade = {},
@@ -233,7 +234,7 @@ local function formatValue(value)
         sign = "-"
         integer = integer:sub(2)
     end
-    integer = integer:reverse():gsub("(%d%d%d)", "%1,"):reverse()
+    integer = integer:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
     return sign .. integer .. (fraction or "")
 end
 
@@ -672,7 +673,18 @@ local function buildMapping(entries, database)
             end
             local yearExact, eventExact
             aliasMatches, yearExact = preferExactMetadata(aliasMatches, "Year", year)
+            -- Keep the exact-year candidate set before applying Event metadata.
+            -- Supreme's event labels can differ slightly from Database.Sync
+            -- (for example "Valentine's Day" vs "Valentines"). If the exact
+            -- year, category, rarity and weapon type leave exactly one record,
+            -- that unique record is safe even when the event string differs.
+            local exactYearMatches = aliasMatches
             aliasMatches, eventExact = preferExactMetadata(aliasMatches, "Event", event)
+            if #aliasMatches == 0 and yearWanted and yearExact
+                and #exactYearMatches == 1 then
+                aliasMatches = exactYearMatches
+                eventExact = false
+            end
             if #aliasMatches > 0 then
                 local score = (yearWanted and yearExact and 2 or 0)
                     + (eventWanted and eventExact and 1 or 0)
@@ -1300,8 +1312,15 @@ local function updateTileBadge(tile, value, quantity, group, tierText, category,
     end
 
     local label = makeLabel(container, "__SupremeItemValue", group)
-    label.BackgroundTransparency = 0.06
-    label.BackgroundColor3 = Color3.fromRGB(27, 30, 37)
+    -- Trade values should sit directly on the item card: no pill, fill, corner, or outline.
+    -- Inventory keeps its compact dark badge for readability.
+    if group == "trade" then
+        stripDefaultLabelDecorations(label)
+        label.BackgroundTransparency = 1
+    else
+        label.BackgroundTransparency = 0.06
+        label.BackgroundColor3 = Color3.fromRGB(27, 30, 37)
+    end
     label.BorderSizePixel = 0
     label.Font = Enum.Font.Roboto
     label.TextWrapped = false
@@ -1452,22 +1471,98 @@ local function visible(object)
     return current ~= nil
 end
 
-local function findTrade()
-    for _, guiName in ipairs({"TradeGUI", "TradeGUI_Phone"}) do
-        local screen = playerGui:FindFirstChild(guiName)
-        if screen and screen:IsA("ScreenGui") and screen.Enabled then
-            local container = screen:FindFirstChild("Container")
-            local trade = container and container:FindFirstChild("Trade")
-            if trade and visible(trade) then return screen, container, trade end
-            -- Fallback for layouts where the Trade frame is nested or renamed.
-            local yourOffer = screen:FindFirstChild("YourOffer", true)
-            local theirOffer = screen:FindFirstChild("TheirOffer", true)
-            if yourOffer or theirOffer then return screen, container or screen, screen end
+-- Some mobile MM2 trade overlays report ScreenGui.Enabled=false while their
+-- offer panels/cards remain the live rendered layer. For trade detection, trust
+-- the actual GuiObject visibility chain and verify the offer contents separately.
+local function visibleGuiTree(object)
+    local current = object
+    local reachedRoot = false
+    while current do
+        if current:IsA("GuiObject") and not current.Visible then return false end
+        if current:IsA("ScreenGui") then
+            reachedRoot = true
+            break
         end
+        current = current.Parent
     end
-    return nil
+    return reachedRoot
 end
 
+local function findTrade()
+    local roots = {playerGui}
+    -- Some mobile executors expose Roblox trade layers under CoreGui.
+    pcall(function()
+        local core = game:GetService("CoreGui")
+        if core and core ~= playerGui then table.insert(roots, core) end
+    end)
+
+    local candidates, diagnostics = {}, {}
+    local function offerCardCount(offer)
+        local container = offer and offer:FindFirstChild("Container")
+        if not container then return 0 end
+        local count, seen = 0, {}
+        for _, node in ipairs(container:GetDescendants()) do
+            if node:IsA("GuiObject") then
+                local card = node:FindFirstChild("Container")
+                local icon = card and card:FindFirstChild("Icon")
+                if icon and (icon:IsA("ImageLabel") or icon:IsA("ImageButton"))
+                    and not seen[node] then
+                    seen[node] = true
+                    if visibleGuiTree(node) then count = count + 1 end
+                end
+            end
+        end
+        return count
+    end
+
+    for _, root in ipairs(roots) do
+        for _, guiName in ipairs({"TradeGUI", "TradeGUI_Phone"}) do
+            local screen = root:FindFirstChild(guiName)
+            if screen and screen:IsA("ScreenGui") then
+                local container = screen:FindFirstChild("Container")
+                local trade = container and container:FindFirstChild("Trade")
+                local yourOffer = screen:FindFirstChild("YourOffer", true)
+                local theirOffer = screen:FindFirstChild("TheirOffer", true)
+                local screenEnabled = screen.Enabled
+                local tradeVisible = trade and visibleGuiTree(trade) or false
+                local yourVisible = yourOffer and visibleGuiTree(yourOffer) or false
+                local theirVisible = theirOffer and visibleGuiTree(theirOffer) or false
+                local yourCards = offerCardCount(yourOffer)
+                local theirCards = offerCardCount(theirOffer)
+                local validOffers = yourOffer and theirOffer
+                    and yourOffer:FindFirstChild("Container")
+                    and theirOffer:FindFirstChild("Container")
+                local score = 0
+                if screenEnabled then score = score + 10 end
+                if tradeVisible then score = score + 40 end
+                if yourVisible then score = score + 20 end
+                if theirVisible then score = score + 20 end
+                score = score + math.min(yourCards + theirCards, 20)
+                table.insert(diagnostics,
+                    guiName .. "@" .. (root == playerGui and "PlayerGui" or "CoreGui")
+                    .. "(enabled=" .. tostring(screenEnabled)
+                    .. ",trade=" .. tostring(tradeVisible)
+                    .. ",offers=" .. tostring(yourVisible) .. "/" .. tostring(theirVisible)
+                    .. ",cards=" .. tostring(yourCards) .. "/" .. tostring(theirCards)
+                    .. ",score=" .. tostring(score) .. ")")
+                if validOffers and yourVisible and theirVisible
+                    and (screenEnabled or tradeVisible or (yourCards + theirCards) > 0) then
+                    table.insert(candidates, {
+                        screen = screen, container = container or screen,
+                        trade = (trade and tradeVisible) and trade or screen,
+                        score = score
+                    })
+                end
+            end
+        end
+    end
+    state.tradeGuiDiagnostics = #diagnostics > 0 and table.concat(diagnostics, " | ")
+        or "TradeGUI/TradeGUI_Phone not found in PlayerGui or CoreGui"
+    table.sort(candidates, function(a, b) return a.score > b.score end)
+    local best = candidates[1]
+    if best then return best.screen, best.container, best.trade end
+    return nil
+end
 local function scanOffer(offer, group)
     local container = offer and offer:FindFirstChild("Container")
     if not container then return {}, 0, 0, 0, 0 end
@@ -1515,7 +1610,9 @@ local function scanOffer(offer, group)
         local reachedOffer = false
         while current do
             if current:IsA("GuiObject") and not current.Visible then return false end
-            if current:IsA("ScreenGui") and not current.Enabled then return false end
+            -- Do not reject a card solely because its parent ScreenGui.Enabled flag
+            -- is stale on mobile; its GuiObject ancestors and offer membership
+            -- are the authoritative visibility checks for this trade layer.
             if current == offer then reachedOffer = true end
             current = current.Parent
         end
@@ -1679,6 +1776,7 @@ local function runCoreSelfTests()
         assert(parseDisplayedValue(testCase[1]) == testCase[2],
             "numeric parser failed: " .. testCase[1])
     end
+    assert(formatValue(110) == "110" and formatValue(135) == "135", "three-digit formatting must not start with a comma")
     assert(formatValue(4600) == "4,600", "thousands formatting failed")
     assert(formatValue(1000000) == "1,000,000", "large value formatting failed")
     assert(formatValue(0.00001) == "0.00001", "tiny positive value formatting failed")
@@ -1822,6 +1920,31 @@ local function runCoreSelfTests()
             "nameless inventory/trade cards must resolve through unique icon mappings")
         assert(unnamedUnknownValue == nil,
             "nameless cards with unknown icons must remain unvalued, never guessed")
+
+        -- Regression: event labels may differ while the exact year plus
+        -- category/rarity/type still identify one unique seasonal item.
+        local seasonalDatabase = {
+            Item = {
+                Blossom_K_2026 = {
+                    ItemName = "Blossom",
+                    ItemType = "Knife",
+                    Rarity = "Uncommon",
+                    Year = 2026,
+                    Event = "Valentines",
+                    Image = "rbxassetid://444444"
+                }
+            },
+            Pets = {}
+        }
+        local seasonalEntry = {
+            c = "uncommons", n = "Blossom", im = "Blossom",
+            t = "x2 T1 Uncommons", y = "2026",
+            e = "Valentine's Day", o = "Valentine's 2026 (Unboxed)"
+        }
+        local seasonalMapping = buildMapping({seasonalEntry}, seasonalDatabase)
+        assert(seasonalMapping.byKey["i:Blossom_K_2026"]
+            and seasonalMapping.byKey["i:Blossom_K_2026"].t == "x2 T1 Uncommons",
+            "unique exact-year seasonal item must survive a harmless event-label mismatch")
 
         local regularOnlyMapping = buildMapping({regularEntry}, testDatabase)
         state.mapped = regularOnlyMapping
@@ -2090,18 +2213,29 @@ local function runCoreSelfTests()
     return true
 end
 
-local function setTradeVerdict(trade, yourTotal, theirTotal, yourKnown, theirKnown, yourCount, theirCount, yourTierCount, theirTierCount)
-    if not trade then return end
-    local label = makeLabel(trade, "__SupremeTradeVerdict", "trade")
+local function setTradeVerdict(screen, trade, yourTotal, theirTotal, yourKnown, theirKnown, yourCount, theirCount, yourTierCount, theirTierCount)
+    if not screen or not trade then return end
+    -- Prefer the ScreenGui overlay when enabled. If the mobile executor/game
+    -- leaves ScreenGui.Enabled stale while the offer tree is live, parent the
+    -- verdict to the visible Trade frame instead of an inactive ScreenGui.
+    local verdictParent = screen.Enabled and screen or trade
+    local label = makeLabel(verdictParent, "__SupremeTradeVerdict", "trade")
     stripDefaultLabelDecorations(label)
     local oldGradient = label:FindFirstChild("SupremeTextGradient")
     if oldGradient then oldGradient:Destroy() end
     label.AnchorPoint = Vector2.new(0.5, 1)
-    label.Position = UDim2.new(0.5, 0, 1, -34)
-    label.Size = UDim2.new(0.86, 0, 0, 34)
+    local verdictWidth = math.max(220, math.min(420, trade.AbsoluteSize.X * 0.86))
+    if verdictParent == screen then
+        label.Position = UDim2.fromOffset(
+            trade.AbsolutePosition.X + trade.AbsoluteSize.X / 2,
+            trade.AbsolutePosition.Y + trade.AbsoluteSize.Y - 38)
+    else
+        label.Position = UDim2.new(0.5, 0, 1, -38)
+    end
+    label.Size = UDim2.fromOffset(verdictWidth, 34)
     label.BackgroundTransparency = 0.05
     label.BackgroundColor3 = Color3.fromRGB(27, 30, 37)
-    label.ZIndex = 150
+    label.ZIndex = 10000
     label.Font = Enum.Font.Roboto
     label.TextSize = 18
     label.TextScaled = false
@@ -2123,13 +2257,13 @@ local function setTradeVerdict(trade, yourTotal, theirTotal, yourKnown, theirKno
             or tradeNeedsManualReview(theirKnown, theirCount, theirTierCount)
         local marker = incomplete and "ПО VALUE • " or ""
         if verdict == "WIN" then
-            caption = marker .. "ПЛЮС  +" .. formatValue(difference)
+            caption = marker .. "WIN  •  +" .. formatValue(difference)
             color = Color3.fromRGB(102, 183, 143)
         elseif verdict == "LOSE" then
-            caption = marker .. "МИНУС  " .. formatValue(difference)
+            caption = marker .. "LOSE  •  " .. formatValue(difference)
             color = Color3.fromRGB(201, 111, 124)
         else
-            caption = marker .. "РОВНЫЙ ОБМЕН  " .. formatValue(difference)
+            caption = marker .. "FAIR  •  " .. (difference > 0 and "+" or "") .. formatValue(difference)
             color = Color3.fromRGB(130, 166, 190)
         end
     end
@@ -2233,7 +2367,7 @@ local function scanTrade()
     local theirItems, theirTotal, theirKnown, theirCount, theirTierCount = scanOffer(theirs, "trade")
     setSummary(yours, "__SupremeOfferTotal", "ОТДАЁШЬ", yourTotal, yourKnown, yourCount, "trade", yourTierCount)
     setSummary(theirs, "__SupremeOfferTotal", "ПОЛУЧАЕШЬ", theirTotal, theirKnown, theirCount, "trade", theirTierCount)
-    setTradeVerdict(trade, yourTotal, theirTotal, yourKnown, theirKnown,
+    setTradeVerdict(screen, trade, yourTotal, theirTotal, yourKnown, theirKnown,
         yourCount, theirCount, yourTierCount, theirTierCount)
     setTradeAdvice(trade, yourItems, yourTotal, theirTotal, yourKnown, theirKnown,
         yourCount, theirCount, yourTierCount, theirTierCount)
@@ -2846,75 +2980,133 @@ local inputChangedConnection
 local teleportFailedConnection
 
 local function httpGetJson(url)
-    local body
-    local requestFn
-    if type(request) == "function" then
-        requestFn = request
-    elseif type(http_request) == "function" then
-        requestFn = http_request
-    elseif type(syn) == "table" and type(syn.request) == "function" then
-        requestFn = syn.request
+    local errors = {}
+    local providers = {
+        {fn = request, name = "request"},
+        {fn = http_request, name = "http_request"},
+        {fn = type(syn) == "table" and syn.request or nil, name = "syn.request"},
+        {fn = type(http) == "table" and http.request or nil, name = "http.request"}
+    }
+
+    local function decodeResponse(response, providerName)
+        local statusCode, body
+        if type(response) == "table" then
+            statusCode = tonumber(response.StatusCode or response.status_code
+                or response.statusCode or response.Status)
+            if not statusCode and type(response.Status) == "string" then
+                statusCode = tonumber(response.Status:match("^(%d%d%d)"))
+            end
+            body = response.Body or response.body or response.ResponseBody
+                or response.responseBody or response.response_body
+        elseif type(response) == "string" then
+            body = response
+        end
+
+        if statusCode and (statusCode < 200 or statusCode >= 300) then
+            return nil, providerName .. " HTTP " .. tostring(statusCode)
+        end
+        if type(body) ~= "string" or body == "" then
+            return nil, providerName .. " returned an empty response"
+        end
+
+        local ok, decoded = pcall(function()
+            return HttpService:JSONDecode(body)
+        end)
+        if not ok or type(decoded) ~= "table" then
+            return nil, providerName .. " returned invalid JSON"
+        end
+        if type(decoded.data) ~= "table" then
+            local apiError = decoded.errors and decoded.errors[1]
+            return nil, providerName .. " API response: "
+                .. tostring(type(apiError) == "table" and (apiError.message or apiError.code) or "missing data")
+        end
+        return decoded
     end
 
-    if requestFn then
-        local ok, response = pcall(requestFn, {Url = url, Method = "GET", Timeout = 8})
-        if ok and type(response) == "table" then
-            local statusCode = tonumber(response.StatusCode or response.Status or 200)
-            if statusCode and statusCode >= 200 and statusCode < 300 then
-                body = response.Body or response.body
+    for attempt = 1, 3 do
+        for _, provider in ipairs(providers) do
+            if type(provider.fn) == "function" then
+                local ok, response = pcall(provider.fn, {
+                    Url = url,
+                    Method = "GET",
+                    Headers = {
+                        ["Accept"] = "application/json",
+                        ["User-Agent"] = "Roblox/WinInet"
+                    },
+                    Timeout = 12
+                })
+                if ok then
+                    local decoded, err = decodeResponse(response, provider.name)
+                    if decoded then return decoded end
+                    table.insert(errors, err)
+                else
+                    table.insert(errors, provider.name .. " request error")
+                end
             end
         end
-    end
-    if type(body) ~= "string" or body == "" then
+
         local ok, response = pcall(function() return game:HttpGet(url) end)
-        if ok and type(response) == "string" then body = response end
+        if ok and type(response) == "string" and response ~= "" then
+            local decoded, err = decodeResponse(response, "game:HttpGet")
+            if decoded then return decoded end
+            table.insert(errors, err)
+        else
+            table.insert(errors, "game:HttpGet failed")
+        end
+
+        if attempt < 3 then task.wait(attempt * 1.25) end
     end
-    if type(body) ~= "string" or body == "" then
-        error("HTTP request unavailable in this executor")
-    end
-    return HttpService:JSONDecode(body)
+
+    error("Roblox server API unavailable: " .. table.concat(errors, " | "):sub(1, 420))
 end
 
 local function findHopServer()
-    -- Roblox's public-server endpoint only sorts by player count (Asc/Desc).
-    -- Sample both ends of the list, deduplicate, then choose uniformly at random.
+    -- Prefer busy servers, but only servers with at least one free slot.
+    -- First pass targets 7+ players; fallback accepts any non-empty server.
     local candidates = {}
     local seen = {}
-    local sortOrders = {"Asc", "Desc"}
-    for _, sortOrder in ipairs(sortOrders) do
-        local cursor = nil
-        -- Keep mobile server hopping responsive: sample at most two pages
-        -- from each end instead of issuing up to sixteen sequential requests.
-        for page = 1, 2 do
-            local url = "https://games.roblox.com/v1/games/" .. tostring(game.PlaceId)
-                .. "/servers/Public?sortOrder=" .. sortOrder .. "&limit=100&excludeFullGames=true"
-            if cursor and cursor ~= "" then
-                url = url .. "&cursor=" .. HttpService:UrlEncode(cursor)
+    local function collect(payload, minimumPlayers)
+        for _, server in ipairs(payload.data) do
+            local serverId = type(server) == "table" and tostring(server.id or "") or ""
+            local playing = type(server) == "table" and tonumber(server.playing) or nil
+            local maximum = type(server) == "table" and tonumber(server.maxPlayers) or nil
+            if serverId ~= "" and serverId ~= tostring(game.JobId)
+                and not seen[serverId] and playing and maximum
+                and playing >= minimumPlayers and maximum > 0 and playing < maximum then
+                seen[serverId] = true
+                table.insert(candidates, {id = serverId, playing = playing, maxPlayers = maximum})
             end
-            local payload = httpGetJson(url)
-            for _, server in ipairs(payload.data or {}) do
-                local serverId = tostring(server.id or "")
-                local playing = tonumber(server.playing) or 0
-                local maximum = tonumber(server.maxPlayers) or 0
-                if serverId ~= "" and serverId ~= game.JobId
-                    and not seen[serverId] and playing < maximum and maximum > 0 then
-                    seen[serverId] = true
-                    table.insert(candidates, server)
-                end
-            end
-            cursor = payload.nextPageCursor
-            if not cursor or cursor == "" then break end
         end
     end
+    -- Descending order returns the most populated public servers first.
+    hopStatus = "Finding busy servers with free slots..."
+    local url = "https://games.roblox.com/v1/games/" .. tostring(game.PlaceId)
+        .. "/servers/Public?sortOrder=Desc&limit=100&excludeFullGames=true"
+    local payload = httpGetJson(url)
+    collect(payload, 7)
     if #candidates == 0 then
-        error("No available public servers found")
+        -- If no server has 7+ players, do not fail: try any available server.
+        hopStatus = "No 7+ player server found — checking other servers..."
+        local fallbackUrl = "https://games.roblox.com/v1/games/" .. tostring(game.PlaceId)
+            .. "/servers/Public?sortOrder=Desc&limit=100&excludeFullGames=true"
+        local fallbackPayload = httpGetJson(fallbackUrl)
+        collect(fallbackPayload, 1)
     end
-    local rng = Random.new()
-    return candidates[rng:NextInteger(1, #candidates)]
+    if #candidates == 0 then error("No other public server with a free slot was returned") end
+    table.sort(candidates, function(x, y)
+        if x.playing ~= y.playing then return x.playing > y.playing end
+        return (x.playing / x.maxPlayers) > (y.playing / y.maxPlayers)
+    end)
+    -- Select randomly only among the top 5 busiest matches to avoid always
+    -- sending the player to the exact same public server.
+    local shortlistSize = math.min(5, #candidates)
+    return candidates[Random.new():NextInteger(1, shortlistSize)]
 end
 
+local hopAttempt = 0
 teleportFailedConnection = TeleportService.TeleportInitFailed:Connect(function(failedPlayer, teleportResult, errorMessage)
     if failedPlayer ~= player then return end
+    hopAttempt = hopAttempt + 1
     hopStatus = "Teleport failed: " .. tostring(teleportResult) .. " / " .. tostring(errorMessage)
     hopButton.Text = "↻   TRY AGAIN"
     hopBusy = false
@@ -2923,22 +3115,48 @@ end)
 hopButton.Activated:Connect(function()
     if hopBusy then return end
     hopBusy = true
+    hopAttempt = hopAttempt + 1
+    local thisAttempt = hopAttempt
     hopButton.Text = "◌   SEARCHING SERVERS..."
     hopButton.BackgroundColor3 = Color3.fromRGB(82, 43, 53)
     hopStatus = "Searching public servers..."
+
+    -- Watchdog also covers executors whose HTTP request never returns.
+    task.delay(28, function()
+        if hopBusy and thisAttempt == hopAttempt and player.Parent then
+            hopAttempt = hopAttempt + 1
+            hopStatus = "Search timed out after 28s — tap to retry"
+            hopButton.Text = "↻   TRY AGAIN"
+            hopBusy = false
+        end
+    end)
+
     task.spawn(function()
         local ok, result = pcall(function()
             local server = findHopServer()
+            if thisAttempt ~= hopAttempt then return end
+
             hopStatus = "Found server • " .. tostring(server.playing) .. "/" .. tostring(server.maxPlayers)
             hopButton.Text = "↗   TELEPORTING..."
             TeleportService:TeleportToPlaceInstance(game.PlaceId, server.id, player)
             return server.id
         end)
-        if not ok then
+
+        if not ok and thisAttempt == hopAttempt then
             hopStatus = "Hop failed: " .. tostring(result)
             hopButton.Text = "↻   TRY AGAIN"
             hopBusy = false
             warn("[Supreme Trade Checker] Hop server failed: " .. tostring(result))
+        elseif ok and result and thisAttempt == hopAttempt then
+            -- If the executor/game silently ignores the teleport call, release
+            -- the button so the user can retry instead of getting stuck busy.
+            task.delay(18, function()
+                if hopBusy and thisAttempt == hopAttempt and player.Parent then
+                    hopStatus = "Teleport did not start — tap to retry"
+                    hopButton.Text = "↻   TRY AGAIN"
+                    hopBusy = false
+                end
+            end)
         end
     end)
 end)
@@ -3075,6 +3293,7 @@ local function buildDiagnostic()
         "",
         "Trade scan status: " .. tostring(state.tradeScanStatus),
         "Trade scan error: " .. tostring(state.tradeScanError),
+        "TRADE GUI CANDIDATES: " .. tostring(state.tradeGuiDiagnostics),
         "CURRENT TRADE:",
         tostring(state.latestTrade),
         "",
@@ -3276,6 +3495,274 @@ task.spawn(function()
         task.wait(0.6)
     end
 end)
+
+
+
+-- Server player totals: attach compact values to MM2's native mobile
+-- Leaderboard rows (the panel opened from the + button). No replacement UI.
+local serverTotals = {
+    cache = {},
+    pending = {},
+    queue = {},
+    running = false,
+    lastRows = {},
+    leaderboardRef = nil,
+    listRef = nil
+}
+
+local function totalFromPlayerProfile(profile)
+    if type(profile) ~= "table"
+        or type(profile.Weapons) ~= "table"
+        or type(profile.Weapons.Owned) ~= "table"
+        or type(profile.Pets) ~= "table"
+        or type(profile.Pets.Owned) ~= "table" then
+        return nil, "inventory payload incomplete"
+    end
+    if type(state.mapped) ~= "table" or type(state.mapped.byKey) ~= "table" then
+        return nil, "Supreme mapping unavailable"
+    end
+
+    local total, known, itemCount, unknown, tierCount = 0, 0, 0, 0, 0
+    local function addOwned(kind, owned)
+        local prefix = kind == "Pets" and "p:" or "i:"
+        for itemId, rawAmount in pairs(owned) do
+            local amount = tonumber(rawAmount)
+            if not amount or amount ~= amount or amount < 1
+                or amount >= math.huge or amount > 1000000 then
+                amount = 1
+            end
+            amount = math.floor(amount)
+            itemCount = itemCount + amount
+            local mapped = state.mapped.byKey[prefix .. tostring(itemId)]
+            if not mapped then
+                -- Some builds encode the ID in the value instead of the key.
+                mapped = state.mapped.byKey[prefix .. tostring(rawAmount)]
+            end
+            if not mapped then
+                unknown = unknown + amount
+            elseif isTrackedValue(mapped.v) then
+                total, known = addNumericValue(total, known, mapped.v, amount)
+            elseif hasTierValue(mapped.t) then
+                tierCount = tierCount + amount
+            else
+                unknown = unknown + amount
+            end
+        end
+    end
+
+    addOwned("Weapons", profile.Weapons.Owned)
+    addOwned("Pets", profile.Pets.Owned)
+
+    -- Unique/evolution items are separate from Owned in MM2 profile payloads.
+    if type(profile.Uniques) == "table" then
+        for _, unique in pairs(profile.Uniques) do
+            if type(unique) == "table" and unique.BaseItem then
+                itemCount = itemCount + 1
+                local mapped = state.mapped.byKey["i:" .. tostring(unique.BaseItem)]
+                if mapped and isTrackedValue(mapped.v) then
+                    total, known = addNumericValue(total, known, mapped.v, 1)
+                elseif mapped and hasTierValue(mapped.t) then
+                    tierCount = tierCount + 1
+                else
+                    unknown = unknown + 1
+                end
+            end
+        end
+    end
+
+    if known == 0 and unknown > 0 then
+        return nil, "no exact Supreme matches"
+    end
+    return {
+        total = total,
+        known = known,
+        items = itemCount,
+        partial = unknown > 0 or tierCount > 0,
+        unknown = unknown,
+        tier = tierCount
+    }
+end
+
+local function getServerPlayerList()
+    if serverTotals.leaderboardRef and serverTotals.listRef
+        and serverTotals.leaderboardRef.Parent and serverTotals.listRef.Parent then
+        return serverTotals.leaderboardRef, serverTotals.listRef
+    end
+    serverTotals.leaderboardRef = nil
+    serverTotals.listRef = nil
+    local roots = {playerGui}
+    pcall(function()
+        local core = game:GetService("CoreGui")
+        if core then table.insert(roots, core) end
+    end)
+
+    for _, root in ipairs(roots) do
+        if root then
+            for _, node in ipairs(root:GetDescendants()) do
+                if node.Name == "Leaderboard" then
+                    local container = node:FindFirstChild("Container")
+                    local list = container and container:FindFirstChild("PlayerList")
+                    if list and list:IsA("GuiObject") then
+                        serverTotals.leaderboardRef = node
+                        serverTotals.listRef = list
+                        return node, list
+                    end
+                end
+            end
+        end
+    end
+    return nil, nil
+end
+
+local function isPlayerListVisible(list, leaderboard)
+    if not list or not leaderboard then return false end
+    local current = list
+    while current do
+        if current:IsA("GuiObject") and not current.Visible then return false end
+        if current:IsA("ScreenGui") and not current.Enabled then return false end
+        if current == playerGui then break end
+        current = current.Parent
+    end
+    current = leaderboard
+    while current do
+        if current:IsA("GuiObject") and not current.Visible then return false end
+        if current:IsA("ScreenGui") and not current.Enabled then return false end
+        if current == playerGui then break end
+        current = current.Parent
+    end
+    return true
+end
+
+local function getOrCreatePlayerTotalLabel(row)
+    local label = row:FindFirstChild("__SupremePlayerTotal")
+    if label and not label:IsA("TextLabel") then
+        label:Destroy()
+        label = nil
+    end
+    if not label then
+        label = Instance.new("TextLabel")
+        label.Name = "__SupremePlayerTotal"
+        label.BackgroundColor3 = Color3.fromRGB(25, 28, 36)
+        label.BackgroundTransparency = 0.12
+        label.BorderSizePixel = 0
+        label.AnchorPoint = Vector2.new(1, 0.5)
+        label.Position = UDim2.new(1, -8, 0.5, 0)
+        label.Size = UDim2.new(0, 82, 0, 21)
+        label.Font = Enum.Font.GothamSemibold
+        label.TextSize = 11
+        label.TextColor3 = Color3.fromRGB(218, 224, 238)
+        label.TextStrokeTransparency = 1
+        label.TextXAlignment = Enum.TextXAlignment.Center
+        label.TextYAlignment = Enum.TextYAlignment.Center
+        label.TextTruncate = Enum.TextTruncate.AtEnd
+        label.Active = false
+        label.Selectable = false
+        label.ZIndex = 100
+        label.Parent = row
+        local corner = Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(0, 7)
+        corner.Parent = label
+    end
+    return label
+end
+
+local function updateServerPlayerRows()
+    local leaderboard, list = getServerPlayerList()
+    if not list or not isPlayerListVisible(list, leaderboard) then return end
+
+    for _, row in ipairs(list:GetChildren()) do
+        if not row:IsA("GuiObject") then continue end
+        local nameFrame = row:FindFirstChild("UsernameFrame")
+        local playerLabel = nameFrame and nameFrame:FindFirstChild("PlayerLabel")
+        local actionButton = row:FindFirstChild("ActionButton")
+        local target = Players:FindFirstChild(row.Name)
+        if not (playerLabel and actionButton and target) then
+            continue
+        end
+
+        local label = getOrCreatePlayerTotalLabel(row)
+        local cached = serverTotals.cache[target.UserId]
+        if cached and cached.expires > os.clock() then
+            if cached.result then
+                local prefix = cached.result.partial and "~" or ""
+                label.Text = "Total " .. prefix .. formatValue(cached.result.total)
+                label.TextColor3 = cached.result.partial
+                    and Color3.fromRGB(255, 205, 115)
+                    or Color3.fromRGB(126, 235, 190)
+            else
+                label.Text = "N/A"
+                label.TextColor3 = Color3.fromRGB(190, 195, 205)
+            end
+        else
+            label.Text = serverTotals.pending[target.UserId] and "..." or "Total ..."
+            label.TextColor3 = Color3.fromRGB(190, 205, 230)
+            if not serverTotals.pending[target.UserId] then
+                serverTotals.pending[target.UserId] = true
+                table.insert(serverTotals.queue, target)
+            end
+        end
+    end
+
+    if not serverTotals.running and #serverTotals.queue > 0 then
+        serverTotals.running = true
+        task.spawn(function()
+            while #serverTotals.queue > 0 and not stopped do
+                local target = table.remove(serverTotals.queue, 1)
+                if target and target.Parent == Players then
+                    local result, failure
+                    if state.status ~= "ok" or not state.mapped then
+                        if state.status == "loading" or state.busy then
+                            -- Wait for the existing Supreme loader; do not cache
+                            -- a false N/A while the value table is still loading.
+                            table.insert(serverTotals.queue, target)
+                            task.wait(1.5)
+                        else
+                            failure = "Supreme values unavailable"
+                        end
+                    else
+                        local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+                        local extras = remotes and remotes:FindFirstChild("Extras")
+                        local remote = extras and extras:FindFirstChild("GetFullInventory")
+                        if not remote or not remote:IsA("RemoteFunction") then
+                            failure = "MM2 profile remote unavailable"
+                        else
+                            local ok, payload = pcall(function()
+                                return remote:InvokeServer(target)
+                            end)
+                            if ok then
+                                result, failure = totalFromPlayerProfile(payload)
+                            else
+                                failure = tostring(payload)
+                            end
+                        end
+                    end
+
+                    if result or failure then
+                        serverTotals.cache[target.UserId] = {
+                            result = result,
+                            error = failure,
+                            expires = os.clock() + (result and 120 or 30)
+                        }
+                        serverTotals.pending[target.UserId] = nil
+                        updateServerPlayerRows()
+                    end
+                elseif target then
+                    serverTotals.pending[target.UserId] = nil
+                end
+                task.wait(0.75)
+            end
+            serverTotals.running = false
+        end)
+    end
+end
+
+task.spawn(function()
+    while not stopped do
+        pcall(updateServerPlayerRows)
+        task.wait(0.45)
+    end
+end)
+
 
 print("[Supreme Trade Checker] PulseHub-style item mapping loaded.")
 
