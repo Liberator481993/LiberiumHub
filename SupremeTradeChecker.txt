@@ -167,7 +167,12 @@ local state = {
     coverageSeenTrade = {},
     inventoryScanStatus = "not started",
     inventoryScanError = "none",
-    inventoryScanCount = 0
+    inventoryScanCount = 0,
+    playerTotalsCache = {},
+    playerTotalsPending = {},
+    playerTotalsStatus = "idle",
+    playerTotalsScanned = 0,
+    playerTotalsQueueCount = 0
 }
 local stopped = false
 local coreTestsPassed = false
@@ -2790,6 +2795,329 @@ local function scanInventory()
         .. " | PlayerGui: " .. tostring(state.inventoryScreenList)
 end
 
+
+
+-- Player totals are injected into MM2's own Add Player list. The inventory
+-- request below is the same native remote used by ViewProfileModule.DisplayInventory.
+local playerTotalsQueue = {}
+local playerTotalsQueueHead = 1
+local playerTotalsQueueTail = 0
+local playerTotalsRows = {}
+local playerTotalsListRoot = nil
+local playerTotalsRemote = nil
+local playerTotalsStopped = false
+
+local function playerTotalsIsVisible(object, stopAt)
+    local current = object
+    while current and current ~= stopAt do
+        if current:IsA("GuiObject") and not current.Visible then return false end
+        if current:IsA("ScreenGui") and not current.Enabled then return false end
+        current = current.Parent
+    end
+    return true
+end
+
+local function playerTotalsTextMatches(text, target)
+    local value = string.lower(clean(text))
+    if value == "" then return false end
+    local name = string.lower(target.Name)
+    local display = string.lower(target.DisplayName or "")
+    if value == name or value == display then return true end
+    value = value:gsub("^@", "")
+    return value == name or (display ~= "" and value == display)
+end
+
+local function playerTotalsFindRow(textObject, screen)
+    local current = textObject.Parent
+    local best = current
+    while current and current ~= screen do
+        if current:IsA("GuiObject") then
+            local size = current.AbsoluteSize
+            if size.X >= 125 and size.Y >= 22 and size.Y <= 100 then
+                best = current
+                if current:IsA("TextButton") or current:IsA("ImageButton") then
+                    return current
+                end
+            end
+        end
+        current = current.Parent
+    end
+    return best
+end
+
+local function playerTotalsFindListRoot(row, screen)
+    local current = row
+    local fallback = nil
+    while current and current ~= screen do
+        local lower = string.lower(current.Name)
+        if lower:find("offer", 1, true) or lower:find("profile", 1, true)
+            or lower:find("inventory", 1, true) then
+            return nil
+        end
+        if current:IsA("ScrollingFrame") then return current end
+        if lower:find("player", 1, true) or lower:find("list", 1, true)
+            or lower:find("select", 1, true) or lower:find("add", 1, true) then
+            fallback = current
+        end
+        current = current.Parent
+    end
+    return fallback
+end
+
+local function playerTotalsGetRowLabel(row)
+    if not row or not row:IsA("GuiObject") then return nil end
+    local label = row:FindFirstChild("__SupremePlayerTotal")
+    if label and label:IsA("TextLabel") then return label end
+
+    label = Instance.new("TextLabel")
+    label.Name = "__SupremePlayerTotal"
+    label.BackgroundColor3 = Color3.fromRGB(25, 29, 38)
+    label.BackgroundTransparency = 0.08
+    label.BorderSizePixel = 0
+    label.AnchorPoint = Vector2.new(1, 0.5)
+    label.Position = UDim2.new(1, -7, 0.5, 0)
+    label.Size = UDim2.fromOffset(76, 19)
+    label.Font = Enum.Font.Roboto
+    label.TextSize = 10
+    label.TextScaled = true
+    label.TextColor3 = Color3.fromRGB(103, 224, 190)
+    label.TextStrokeTransparency = 1
+    label.TextXAlignment = Enum.TextXAlignment.Center
+    label.TextYAlignment = Enum.TextYAlignment.Center
+    label.Text = "..."
+    label.Active = false
+    label.Selectable = false
+    label.ZIndex = (row.ZIndex or 1) + 8
+    label.Parent = row
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 5)
+    corner.Parent = label
+    return label
+end
+
+local function playerTotalsCalculate(profile)
+    if type(profile) ~= "table" then return nil, "profile payload is not a table" end
+    local total, knownItems, itemCount, unknownItems = 0, 0, 0, 0
+    local uniqueBaseItems = {}
+    if type(profile.Uniques) == "table" then
+        for _, unique in pairs(profile.Uniques) do
+            if type(unique) == "table" and unique.BaseItem then
+                uniqueBaseItems[tostring(unique.BaseItem)] = unique
+            end
+        end
+    end
+
+    local function addItem(collectionName, itemId, quantity)
+        itemId = tostring(itemId or "")
+        if itemId == "" or itemId == "DefaultKnife" or itemId == "DefaultGun" then return end
+        local amount = tonumber(quantity) or 1
+        if amount ~= amount or amount < 1 or amount > 1000000 or amount >= math.huge then
+            amount = 1
+        end
+        amount = math.max(1, math.floor(amount))
+        itemCount = itemCount + amount
+
+        local mapped = getMappedInventoryEntry(collectionName, itemId)
+        if mapped and isTrackedValue(mapped.v) then
+            total = total + tonumber(mapped.v) * amount
+            knownItems = knownItems + amount
+        else
+            unknownItems = unknownItems + amount
+        end
+    end
+
+    for _, collectionName in ipairs({"Weapons", "Pets"}) do
+        local collection = profile[collectionName]
+        local owned = type(collection) == "table" and collection.Owned or nil
+        if type(owned) == "table" then
+            for itemId, quantity in pairs(owned) do
+                if collectionName ~= "Weapons" or not uniqueBaseItems[tostring(itemId)] then
+                    addItem(collectionName, itemId, quantity)
+                end
+            end
+        else
+            return nil, collectionName .. ".Owned missing"
+        end
+    end
+
+    -- Unique items are separate records in MM2 profile data. They count once;
+    -- a matching Owned key is skipped above to avoid counting the same slot twice.
+    for id, unique in pairs(uniqueBaseItems) do
+        addItem("Weapons", id, 1)
+        if unique.EvoEquipped then
+            unknownItems = unknownItems + 1
+        end
+    end
+
+    local complete = unknownItems == 0
+    return {
+        total = total,
+        known = knownItems,
+        count = itemCount,
+        unknown = unknownItems,
+        complete = complete
+    }
+end
+
+local function playerTotalsEnqueue(target)
+    local key = tostring(target.UserId)
+    local cached = state.playerTotalsCache[key]
+    if cached and os.clock() - cached.at < 120 then return end
+    if state.playerTotalsPending[key] then return end
+    state.playerTotalsPending[key] = true
+    playerTotalsQueueTail = playerTotalsQueueTail + 1
+    playerTotalsQueue[playerTotalsQueueTail] = target
+    state.playerTotalsQueueCount = math.max(0, playerTotalsQueueTail - playerTotalsQueueHead + 1)
+end
+
+local function playerTotalsScanVisibleList()
+    local roots = {playerGui}
+    pcall(function()
+        local core = game:GetService("CoreGui")
+        if core then table.insert(roots, core) end
+    end)
+
+    local foundRows = {}
+    local candidateLists = {}
+    for _, root in ipairs(roots) do
+        for _, guiName in ipairs({"TradeGUI", "TradeGUI_Phone"}) do
+            local screen = root:FindFirstChild(guiName)
+            if screen and screen:IsA("ScreenGui") and playerTotalsIsVisible(screen, root) then
+                for _, node in ipairs(screen:GetDescendants()) do
+                    if node:IsA("TextLabel") or node:IsA("TextButton") then
+                        for _, target in ipairs(Players:GetPlayers()) do
+                            if target ~= player and playerTotalsTextMatches(node.Text, target) then
+                                local row = playerTotalsFindRow(node, screen)
+                                local listRoot = playerTotalsFindListRoot(row, screen)
+                                if listRoot and playerTotalsIsVisible(row, screen) then
+                                    local rowKey = tostring(target.UserId)
+                                    foundRows[rowKey] = {
+                                        player = target,
+                                        row = row,
+                                        screen = screen
+                                    }
+                                    candidateLists[listRoot] = candidateLists[listRoot] or {}
+                                    candidateLists[listRoot][rowKey] = true
+                                end
+                                break
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    local bestRoot, bestCount = nil, 0
+    for listRoot, rows in pairs(candidateLists) do
+        local count = 0
+        for _ in pairs(rows) do count = count + 1 end
+        if count > bestCount then
+            bestRoot, bestCount = listRoot, count
+        end
+    end
+
+    -- Require an actual player-list-like container. This prevents labels from
+    -- being attached to the active trade offer or the profile screen.
+    if not bestRoot or bestCount < 1 then
+        state.playerTotalsStatus = "waiting for native Add Player list"
+        playerTotalsListRoot = nil
+        return
+    end
+
+    playerTotalsListRoot = bestRoot
+    state.playerTotalsStatus = "native player list detected (" .. tostring(bestCount) .. " rows)"
+    for key, entry in pairs(foundRows) do
+        local cached = state.playerTotalsCache[key]
+        local label = playerTotalsGetRowLabel(entry.row)
+        if cached and cached.failed then
+            label.Text = "N/A"
+            label.TextColor3 = Color3.fromRGB(220, 135, 135)
+            label.Visible = true
+        elseif cached then
+            label.Text = (cached.complete and "" or "~") .. formatValue(cached.total)
+            label.TextColor3 = cached.complete
+                and Color3.fromRGB(103, 224, 190)
+                or Color3.fromRGB(226, 190, 115)
+            label.Visible = true
+        else
+            label.Text = state.playerTotalsPending[key] and "SCAN..." or "..."
+            label.TextColor3 = Color3.fromRGB(176, 190, 211)
+            label.Visible = true
+            playerTotalsEnqueue(entry.player)
+        end
+    end
+end
+
+local function startPlayerTotalsScanner()
+    if state.playerTotalsScannerStarted then return end
+    state.playerTotalsScannerStarted = true
+    task.spawn(function()
+        while textGui.Parent and not stopped and not playerTotalsStopped do
+            pcall(playerTotalsScanVisibleList)
+            task.wait(0.45)
+        end
+    end)
+
+    task.spawn(function()
+        while textGui.Parent and not stopped and not playerTotalsStopped do
+            local target = playerTotalsQueueHead <= playerTotalsQueueTail
+                and playerTotalsQueue[playerTotalsQueueHead] or nil
+            if target and (state.status ~= "ok" or type(state.mapped) ~= "table") then
+                task.wait(0.5)
+            elseif target then
+                playerTotalsQueue[playerTotalsQueueHead] = nil
+                playerTotalsQueueHead = playerTotalsQueueHead + 1
+                local key = tostring(target.UserId)
+                local ok, result = pcall(function()
+                    local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+                    local extras = remotes and remotes:FindFirstChild("Extras")
+                    local remote = extras and extras:FindFirstChild("GetFullInventory")
+                    if not remote or not remote:IsA("RemoteFunction") then
+                        error("native GetFullInventory remote missing")
+                    end
+                    playerTotalsRemote = remote
+                    return remote:InvokeServer(target.Name)
+                end)
+
+                if ok then
+                    local calculated, calcError = playerTotalsCalculate(result)
+                    if calculated then
+                        state.playerTotalsCache[key] = {
+                            at = os.clock(),
+                            total = calculated.total,
+                            known = calculated.known,
+                            count = calculated.count,
+                            unknown = calculated.unknown,
+                            complete = calculated.complete
+                        }
+                        state.playerTotalsScanned = (state.playerTotalsScanned or 0) + 1
+                        state.playerTotalsStatus = "scanned " .. tostring(state.playerTotalsScanned)
+                    else
+                        state.playerTotalsCache[key] = {
+                            at = os.clock(), failed = true, reason = tostring(calcError)
+                        }
+                    end
+                else
+                    state.playerTotalsCache[key] = {
+                        at = os.clock(), failed = true, reason = tostring(result)
+                    }
+                end
+                state.playerTotalsPending[key] = nil
+                state.playerTotalsQueueCount = math.max(0, playerTotalsQueueTail - playerTotalsQueueHead + 1)
+                task.wait(1.1) -- sequential native requests; avoid flooding the game remote
+            else
+                playerTotalsQueue = {}
+                playerTotalsQueueHead = 1
+                playerTotalsQueueTail = 0
+                state.playerTotalsQueueCount = 0
+                task.wait(0.35)
+            end
+        end
+    end)
+end
+
 __bootStage("BOOT 04/06 — BUILDING MAIN UI", "Creating the Supreme panel...")
 -- PulseHub-inspired compact panel: Midnight surfaces, restrained Crimson accent, Roboto typography.
 local oldGui = playerGui:FindFirstChild("SupremeTradeText")
@@ -3302,6 +3630,9 @@ local function buildDiagnostic()
         "Inventory scan attempts: " .. tostring(state.inventoryScanCount),
         "Inventory scan status: " .. tostring(state.inventoryScanStatus),
         "Inventory scan error: " .. tostring(state.inventoryScanError),
+        "Player list totals: " .. tostring(state.playerTotalsStatus)
+            .. " | scanned=" .. tostring(state.playerTotalsScanned or 0)
+            .. " | queued=" .. tostring(state.playerTotalsQueueCount or 0),
         "INVENTORY VALUE COVERAGE (all visible item types):",
         formatCoverageItems(state.coverageInventory),
         "TRADE VALUE COVERAGE (all visible offered items):",
@@ -3442,6 +3773,8 @@ textGui.Destroying:Connect(function()
     if inputChangedConnection then inputChangedConnection:Disconnect() end
     if teleportFailedConnection then teleportFailedConnection:Disconnect() end
 end)
+
+startPlayerTotalsScanner()
 
 __bootStage("BOOT 06/06 — SCRIPT RUNNING", "Main panel created. Running self-tests...")
 task.spawn(function()
