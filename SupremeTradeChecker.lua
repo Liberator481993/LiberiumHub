@@ -3737,6 +3737,30 @@ local function buildDiagnostic()
         "Last error: " .. tostring(state.lastError or "none"),
         "",
         "Hop server: " .. tostring(hopStatus),
+        "SERVER PLAYER SUPREME TOTALS: " .. tostring(serverTotalsStatus)
+            .. " | cached players=" .. tostring((function()
+                local n = 0
+                for _ in pairs(serverTotals) do n = n + 1 end
+                return n
+            end)()),
+        "SERVER PLAYER TOTAL DETAILS: " .. (function()
+            local rows = {}
+            for _, target in ipairs(Players:GetPlayers()) do
+                if target ~= player then
+                    local entry = serverTotals[target.UserId]
+                    if entry and entry.status == "ok" then
+                        table.insert(rows, target.Name .. "=" .. formatValue(entry.total)
+                            .. " (valued=" .. tostring(entry.known)
+                            .. ", unknown=" .. tostring(entry.unknown)
+                            .. ", tier=" .. tostring(entry.tier) .. ")")
+                    else
+                        table.insert(rows, target.Name .. "="
+                            .. (entry and tostring(entry.status) or "pending"))
+                    end
+                end
+            end
+            return #rows > 0 and table.concat(rows, " | ") or "no other players"
+        end)(),
         "",
         "Trade scan status: " .. tostring(state.tradeScanStatus),
         "Trade scan error: " .. tostring(state.tradeScanError),
