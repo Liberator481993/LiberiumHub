@@ -1075,6 +1075,19 @@ local function loadValues(force)
     if not force and state.status == "ok" and os.clock() - state.updated < 900 then return end
     state.busy = true
     state.status = "loading"
+    local function showLoadProgress(message)
+        pcall(function()
+            if output and output.Parent and not collapsed then
+                output.Text = "SUPREME VALUES LOADER\n" .. tostring(message)
+            end
+        end)
+        pcall(function()
+            if title and title.Parent then
+                title.Text = collapsed and "SUPREME • LOADING" or "SUPREME / LOADING"
+            end
+        end)
+    end
+    showLoadProgress("Starting requests...")
     task.spawn(function()
         local loadStarted = os.clock()
         local ok, err = pcall(function()
@@ -1104,12 +1117,22 @@ local function loadValues(force)
                 end)
             end
             local fetchDeadline = os.clock() + 55
+            local lastProgressAt = 0
             while not stopped do
                 local complete = true
                 for index = 1, #CATEGORIES do
                     if fetched[index] == nil then complete = false break end
                 end
                 if complete then break end
+                if os.clock() - lastProgressAt >= 1 then
+                    local done = 0
+                    for index = 1, #CATEGORIES do
+                        if fetched[index] ~= nil then done = done + 1 end
+                    end
+                    showLoadProgress("Downloading Supreme pages: " .. tostring(done)
+                        .. "/" .. tostring(#CATEGORIES) .. "\\nWaiting for HTTP responses...")
+                    lastProgressAt = os.clock()
+                end
                 if os.clock() >= fetchDeadline then
                     for index = 1, #CATEGORIES do
                         if fetched[index] == nil then
@@ -1164,6 +1187,8 @@ local function loadValues(force)
             state.referenceValueCounts = referenceValueCounts
             state.categoryCardCounts = categoryCardCounts
 
+            showLoadProgress("Parsing pages: " .. tostring(pageCount) .. "/"
+                .. tostring(#CATEGORIES) .. "\\nBuilding item data...")
             local cacheUsed = false
             local cacheTimestamp = nil
             if #failed > 0 or pageCount ~= #CATEGORIES then
@@ -1195,6 +1220,7 @@ local function loadValues(force)
                 end
             end
 
+            showLoadProgress("Loading MM2 database...\\nBuilding Supreme item mapping...")
             local database, dbSource = loadGameDatabase()
             if not database then error(dbSource) end
             local mapping, mapError = buildMapping(entries, database)
@@ -1224,7 +1250,16 @@ local function loadValues(force)
         if not ok then
             state.status = "fail"
             state.lastError = tostring(err)
+            pcall(function()
+                if output and output.Parent then
+                    output.Text = "SUPREME VALUES LOAD FAILED\\n"
+                        .. tostring(err):sub(1, 1800)
+                        .. "\\n\\nPress COPY FULL DIAGNOSTIC and send the report."
+                end
+                if title and title.Parent then title.Text = "SUPREME / LOAD FAILED" end
+            end)
         else
+            showLoadProgress("Supreme Values ready. Mapping loaded.")
             state.lastError = nil
         end
         state.loadDuration = os.clock() - loadStarted
