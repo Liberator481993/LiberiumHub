@@ -2899,6 +2899,13 @@ local function playerTotalsCalculate(profile)
     if type(profile) ~= "table" then return nil, "profile payload is not a table" end
     local total, knownItems, itemCount, unknownItems = 0, 0, 0, 0
     local uniqueBaseItems = {}
+    if type(profile.Uniques) == "table" then
+        for _, unique in pairs(profile.Uniques) do
+            if type(unique) == "table" and unique.BaseItem then
+                uniqueBaseItems[tostring(unique.BaseItem)] = unique
+            end
+        end
+    end
 
     local function addItem(collectionName, itemId, quantity)
         itemId = tostring(itemId or "")
@@ -2924,7 +2931,9 @@ local function playerTotalsCalculate(profile)
         local owned = type(collection) == "table" and collection.Owned or nil
         if type(owned) == "table" then
             for itemId, quantity in pairs(owned) do
-                addItem(collectionName, itemId, quantity)
+                if collectionName ~= "Weapons" or not uniqueBaseItems[tostring(itemId)] then
+                    addItem(collectionName, itemId, quantity)
+                end
             end
         else
             return nil, collectionName .. ".Owned missing"
@@ -2932,18 +2941,11 @@ local function playerTotalsCalculate(profile)
     end
 
     -- Unique items are separate records in MM2 profile data. They count once;
-    -- skip a matching Owned key because the profile UI renders the unique record
-    -- as the authoritative instance for that DataID.
-    if type(profile.Uniques) == "table" then
-        for _, unique in pairs(profile.Uniques) do
-            if type(unique) == "table" and unique.BaseItem then
-                local id = tostring(unique.BaseItem)
-                uniqueBaseItems[id] = true
-                addItem("Weapons", id, 1)
-                if unique.EvoEquipped then
-                    unknownItems = unknownItems + 1
-                end
-            end
+    -- a matching Owned key is skipped above to avoid counting the same slot twice.
+    for id, unique in pairs(uniqueBaseItems) do
+        addItem("Weapons", id, 1)
+        if unique.EvoEquipped then
+            unknownItems = unknownItems + 1
         end
     end
 
@@ -3027,7 +3029,11 @@ local function playerTotalsScanVisibleList()
     for key, entry in pairs(foundRows) do
         local cached = state.playerTotalsCache[key]
         local label = playerTotalsGetRowLabel(entry.row)
-        if cached then
+        if cached and cached.failed then
+            label.Text = "N/A"
+            label.TextColor3 = Color3.fromRGB(220, 135, 135)
+            label.Visible = true
+        elseif cached then
             label.Text = (cached.complete and "" or "~") .. formatValue(cached.total)
             label.TextColor3 = cached.complete
                 and Color3.fromRGB(103, 224, 190)
@@ -3055,7 +3061,9 @@ local function startPlayerTotalsScanner()
     task.spawn(function()
         while textGui.Parent and not stopped and not playerTotalsStopped do
             local target = playerTotalsQueue[playerTotalsQueueHead]
-            if target then
+            if target and (state.status ~= "ok" or type(state.mapped) ~= "table") then
+                task.wait(0.5)
+            elseif target then
                 playerTotalsQueue[playerTotalsQueueHead] = nil
                 playerTotalsQueueHead = playerTotalsQueueHead + 1
                 local key = tostring(target.UserId)
