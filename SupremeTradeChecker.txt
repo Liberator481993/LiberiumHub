@@ -3505,7 +3505,9 @@ local serverTotals = {
     pending = {},
     queue = {},
     running = false,
-    lastRows = {}
+    lastRows = {},
+    leaderboardRef = nil,
+    listRef = nil
 }
 
 local function totalFromPlayerProfile(profile)
@@ -3582,6 +3584,12 @@ local function totalFromPlayerProfile(profile)
 end
 
 local function getServerPlayerList()
+    if serverTotals.leaderboardRef and serverTotals.listRef
+        and serverTotals.leaderboardRef.Parent and serverTotals.listRef.Parent then
+        return serverTotals.leaderboardRef, serverTotals.listRef
+    end
+    serverTotals.leaderboardRef = nil
+    serverTotals.listRef = nil
     local roots = {playerGui}
     pcall(function()
         local core = game:GetService("CoreGui")
@@ -3595,6 +3603,8 @@ local function getServerPlayerList()
                     local container = node:FindFirstChild("Container")
                     local list = container and container:FindFirstChild("PlayerList")
                     if list and list:IsA("GuiObject") then
+                        serverTotals.leaderboardRef = node
+                        serverTotals.listRef = list
                         return node, list
                     end
                 end
@@ -3666,7 +3676,7 @@ local function updateServerPlayerRows()
         local playerLabel = nameFrame and nameFrame:FindFirstChild("PlayerLabel")
         local actionButton = row:FindFirstChild("ActionButton")
         local target = Players:FindFirstChild(row.Name)
-        if not (playerLabel and actionButton and target and target ~= player) then
+        if not (playerLabel and actionButton and target) then
             continue
         end
 
@@ -3701,7 +3711,14 @@ local function updateServerPlayerRows()
                 if target and target.Parent == Players then
                     local result, failure
                     if state.status ~= "ok" or not state.mapped then
-                        failure = "Supreme values not ready"
+                        if state.status == "loading" or state.busy then
+                            -- Wait for the existing Supreme loader; do not cache
+                            -- a false N/A while the value table is still loading.
+                            table.insert(serverTotals.queue, target)
+                            task.wait(1.5)
+                        else
+                            failure = "Supreme values unavailable"
+                        end
                     else
                         local remotes = ReplicatedStorage:FindFirstChild("Remotes")
                         local extras = remotes and remotes:FindFirstChild("Extras")
@@ -3720,13 +3737,15 @@ local function updateServerPlayerRows()
                         end
                     end
 
-                    serverTotals.cache[target.UserId] = {
-                        result = result,
-                        error = failure,
-                        expires = os.clock() + (result and 120 or 30)
-                    }
-                    serverTotals.pending[target.UserId] = nil
-                    updateServerPlayerRows()
+                    if result or failure then
+                        serverTotals.cache[target.UserId] = {
+                            result = result,
+                            error = failure,
+                            expires = os.clock() + (result and 120 or 30)
+                        }
+                        serverTotals.pending[target.UserId] = nil
+                        updateServerPlayerRows()
+                    end
                 elseif target then
                     serverTotals.pending[target.UserId] = nil
                 end
