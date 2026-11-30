@@ -2801,6 +2801,7 @@ end
 -- request below is the same native remote used by ViewProfileModule.DisplayInventory.
 local playerTotalsQueue = {}
 local playerTotalsQueueHead = 1
+local playerTotalsQueueTail = 0
 local playerTotalsRows = {}
 local playerTotalsListRoot = nil
 local playerTotalsRemote = nil
@@ -2949,7 +2950,7 @@ local function playerTotalsCalculate(profile)
         end
     end
 
-    local complete = unknownItems == 0 and itemCount > 0
+    local complete = unknownItems == 0
     return {
         total = total,
         known = knownItems,
@@ -2965,8 +2966,9 @@ local function playerTotalsEnqueue(target)
     if cached and os.clock() - cached.at < 120 then return end
     if state.playerTotalsPending[key] then return end
     state.playerTotalsPending[key] = true
-    table.insert(playerTotalsQueue, target)
-    state.playerTotalsQueueCount = math.max(0, #playerTotalsQueue - playerTotalsQueueHead + 1)
+    playerTotalsQueueTail = playerTotalsQueueTail + 1
+    playerTotalsQueue[playerTotalsQueueTail] = target
+    state.playerTotalsQueueCount = math.max(0, playerTotalsQueueTail - playerTotalsQueueHead + 1)
 end
 
 local function playerTotalsScanVisibleList()
@@ -3060,7 +3062,8 @@ local function startPlayerTotalsScanner()
 
     task.spawn(function()
         while textGui.Parent and not stopped and not playerTotalsStopped do
-            local target = playerTotalsQueue[playerTotalsQueueHead]
+            local target = playerTotalsQueueHead <= playerTotalsQueueTail
+                and playerTotalsQueue[playerTotalsQueueHead] or nil
             if target and (state.status ~= "ok" or type(state.mapped) ~= "table") then
                 task.wait(0.5)
             elseif target then
@@ -3102,11 +3105,12 @@ local function startPlayerTotalsScanner()
                     }
                 end
                 state.playerTotalsPending[key] = nil
-                state.playerTotalsQueueCount = math.max(0, #playerTotalsQueue - playerTotalsQueueHead + 1)
+                state.playerTotalsQueueCount = math.max(0, playerTotalsQueueTail - playerTotalsQueueHead + 1)
                 task.wait(1.1) -- sequential native requests; avoid flooding the game remote
             else
                 playerTotalsQueue = {}
                 playerTotalsQueueHead = 1
+                playerTotalsQueueTail = 0
                 state.playerTotalsQueueCount = 0
                 task.wait(0.35)
             end
