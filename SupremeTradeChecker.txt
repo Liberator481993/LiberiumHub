@@ -3461,12 +3461,221 @@ local function buildGuiStructureReport()
     return table.concat(rows, "\n")
 end
 
+
+-- Deep foreign-profile diagnostics. This is read-only: it inspects visible GUI
+-- and replicated object metadata, but NEVER invokes unknown remotes or requires
+-- unknown profile modules.
+local function buildForeignProfileDeepReport()
+    local rows, seen = {}, {}
+    local function add(value)
+        if #rows < 280 then table.insert(rows, tostring(value)) end
+    end
+    local function safePath(node)
+        local ok, value = pcall(function() return node:GetFullName() end)
+        return ok and value or (node and node.Name or "unknown")
+    end
+    local function visibleNow(node)
+        local current = node
+        while current do
+            if current:IsA("GuiObject") and not current.Visible then return false end
+            if current:IsA("LayerCollector") and not current.Enabled then return false end
+            current = current.Parent
+        end
+        return true
+    end
+    local function interestingName(name)
+        local s = string.lower(tostring(name or ""))
+        for _, token in ipairs({
+            "profile", "view", "inspect", "skin", "inventory", "weapon",
+            "pet", "player", "item", "trade", "inspect", "loadout"
+        }) do
+            if s:find(token, 1, true) then return true end
+        end
+        return false
+    end
+    local function interestingText(value)
+        local s = string.lower(tostring(value or ""))
+        for _, token in ipairs({
+            "profile", "skins", "inventory", "weapons", "pets",
+            "equipped", "value", "inspect", "trade"
+        }) do
+            if s:find(token, 1, true) then return true end
+        end
+        return false
+    end
+
+    add("FOREIGN PROFILE GUI DEEP SCAN (read-only)")
+    add("LocalPlayer=" .. tostring(player and player.Name or "unknown")
+        .. " UserId=" .. tostring(player and player.UserId or "unknown"))
+
+    local serverPlayers = {}
+    for _, other in ipairs(Players:GetPlayers()) do
+        if other ~= player then
+            table.insert(serverPlayers, other.Name .. "#" .. tostring(other.UserId))
+        end
+    end
+    add("Other server players (" .. tostring(#serverPlayers) .. "): "
+        .. (#serverPlayers > 0 and table.concat(serverPlayers, ", ") or "none"))
+
+    local roots = {}
+    local function collectRoots(container, label)
+        if not container then return end
+        local ok, children = pcall(function() return container:GetChildren() end)
+        if not ok then add(label .. " roots: inaccessible"); return end
+        for _, child in ipairs(children) do
+            if child:IsA("LayerCollector") then
+                table.insert(roots, child)
+                add("GUI_ROOT " .. label .. "/" .. child.Name
+                    .. " class=" .. child.ClassName
+                    .. " enabled=" .. tostring(child:IsA("ScreenGui") and child.Enabled or "n/a"))
+            end
+        end
+    end
+    collectRoots(playerGui, "PlayerGui")
+    local coreGui
+    pcall(function() coreGui = game:GetService("CoreGui") end)
+    if coreGui then collectRoots(coreGui, "CoreGui") end
+
+    local textMatches, candidateNodes, visibleTexts = 0, 0, 0
+    local targetMatches = {}
+    for _, root in ipairs(roots) do
+        local descendants = {}
+        pcall(function() descendants = root:GetDescendants() end)
+        for _, node in ipairs(descendants) do
+            local nodePath = safePath(node)
+            local isCandidate = interestingName(node.Name)
+            local text = ""
+            if node:IsA("TextLabel") or node:IsA("TextButton") or node:IsA("TextBox") then
+                pcall(function() text = clean(node.Text) end)
+                if interestingText(text) then isCandidate = true end
+                if text ~= "" and visibleNow(node) then
+                    visibleTexts = visibleTexts + 1
+                    if #targetMatches < 35 then
+                        for _, other in ipairs(Players:GetPlayers()) do
+                            if other ~= player and text:lower():find(other.Name:lower(), 1, true) then
+                                table.insert(targetMatches, other.Name .. " matched text at " .. nodePath)
+                            end
+                        end
+                    end
+                end
+            end
+            if isCandidate then
+                candidateNodes = candidateNodes + 1
+                local details = "NODE " .. nodePath .. " [" .. node.ClassName .. "]"
+                    .. " visible=" .. tostring(visibleNow(node))
+                if node:IsA("GuiObject") then
+                    details = details .. " selfVisible=" .. tostring(node.Visible)
+                        .. " size=" .. tostring(node.AbsoluteSize)
+                end
+                if text ~= "" then details = details .. ' text="' .. text:sub(1, 100) .. '"' end
+                if node:IsA("ImageLabel") or node:IsA("ImageButton") then
+                    details = details .. " image=" .. tostring(assetId(node.Image) or "none")
+                end
+                if not seen[nodePath] then
+                    seen[nodePath] = true
+                    add(details)
+                end
+            end
+        end
+    end
+    add("Candidate profile/inventory GUI nodes=" .. tostring(candidateNodes)
+        .. "; visible non-empty text nodes=" .. tostring(visibleTexts))
+    add("Foreign player names found in visible GUI text: "
+        .. (#targetMatches > 0 and table.concat(targetMatches, " || ") or "none"))
+    if candidateNodes == 0 then add("No profile-like GUI node detected at report time.") end
+
+    -- Record the full hierarchy under profile-like containers. This catches
+    -- generic Frame names nested inside a Profile/Skins/Inventory screen.
+    local subtreeRows, subtreeSeen = 0, {}
+    for _, root in ipairs(roots) do
+        local descendants = {}
+        pcall(function() descendants = root:GetDescendants() end)
+        for _, node in ipairs(descendants) do
+            if interestingName(node.Name) and node:IsA("GuiObject") then
+                local path = safePath(node)
+                if not subtreeSeen[path] then
+                    subtreeSeen[path] = true
+                    add("PROFILE_CONTAINER " .. path .. " visible=" .. tostring(visibleNow(node)))
+                    local children = {}
+                    pcall(function() children = node:GetDescendants() end)
+                    for _, child in ipairs(children) do
+                        if subtreeRows >= 145 then break end
+                        subtreeRows = subtreeRows + 1
+                        local line = "  CHILD " .. safePath(child) .. " [" .. child.ClassName .. "]"
+                        if child:IsA("GuiObject") then
+                            line = line .. " vis=" .. tostring(child.Visible)
+                                .. " abs=" .. tostring(child.AbsoluteSize)
+                        end
+                        if child:IsA("TextLabel") or child:IsA("TextButton") or child:IsA("TextBox") then
+                            local childText = ""
+                            pcall(function() childText = clean(child.Text) end)
+                            if childText ~= "" then line = line .. ' text="' .. childText:sub(1, 90) .. '"' end
+                        elseif child:IsA("ImageLabel") or child:IsA("ImageButton") then
+                            line = line .. " image=" .. tostring(assetId(child.Image) or "none")
+                        end
+                        add(line)
+                    end
+                end
+            end
+        end
+    end
+    add("Profile-container descendant rows=" .. tostring(subtreeRows))
+
+    -- List likely data providers and remotes by path/type only. No calls are made.
+    local replicatedRows, replicatedCount = 0, 0
+    local patterns = {"profile", "inventory", "player", "data", "sync", "leaderboard", "inspect"}
+    local function relevantObjectName(name)
+        local lower = string.lower(tostring(name or ""))
+        for _, token in ipairs(patterns) do
+            if lower:find(token, 1, true) then return true end
+        end
+        return false
+    end
+    local function scanReplicated(container)
+        if not container then return end
+        local all = {}
+        pcall(function() all = container:GetDescendants() end)
+        for _, obj in ipairs(all) do
+            if relevantObjectName(obj.Name)
+                and (obj:IsA("RemoteFunction") or obj:IsA("RemoteEvent") or obj:IsA("ModuleScript")) then
+                replicatedCount = replicatedCount + 1
+                if replicatedRows < 100 then
+                    replicatedRows = replicatedRows + 1
+                    add("REPLICATED_CANDIDATE " .. safePath(obj) .. " [" .. obj.ClassName .. "]"
+                        .. (obj:IsA("ModuleScript") and " (not required)" or " (not invoked)"))
+                end
+            end
+        end
+    end
+    scanReplicated(ReplicatedStorage)
+    add("Replicated profile/data candidates=" .. tostring(replicatedCount)
+        .. " (listed only; unknown remotes were NOT invoked)")
+
+    -- Show whether the known profile/inventory modules are present and where.
+    for _, moduleName in ipairs({"ViewProfileModule", "ProfileData", "InventoryModule"}) do
+        local found = {}
+        local all = {}
+        pcall(function() all = ReplicatedStorage:GetDescendants() end)
+        for _, obj in ipairs(all) do
+            if obj:IsA("ModuleScript") and obj.Name == moduleName then
+                table.insert(found, safePath(obj))
+            end
+        end
+        add("MODULE " .. moduleName .. "="
+            .. (#found > 0 and table.concat(found, " | ") or "not found under ReplicatedStorage"))
+    end
+
+    if #rows >= 280 then add("REPORT TRUNCATED at 280 rows; use the open foreign profile and rerun.") end
+    return table.concat(rows, "\n")
+end
+
 local function buildDiagnostic()
     local lines = {
         "SUPREME TRADE CHECKER — PULSEHUB MAPPING",
         "Time: " .. os.date("%Y-%m-%d %H:%M:%S"),
         "RUNTIME / EXECUTOR CAPABILITIES:\n" .. buildRuntimeEnvironmentReport(),
         "PLAYERGUI STRUCTURE SNAPSHOT (filtered nodes):\n" .. buildGuiStructureReport(),
+        "DEEP FOREIGN PROFILE / SKINS SNAPSHOT:\n" .. buildForeignProfileDeepReport(),
         "Status: " .. tostring(state.status),
         "Core self-tests: " .. tostring(state.selfTestStatus),
         "Load time: " .. string.format("%.2f", tonumber(state.loadDuration) or 0) .. "s",
