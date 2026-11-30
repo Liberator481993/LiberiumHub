@@ -3869,6 +3869,284 @@ inputChangedConnection = UserInputService.InputChanged:Connect(function(input)
     end
 end)
 
+
+-- SERVER PLAYER SUPREME TOTALS
+-- Uses only MM2's confirmed GetFullInventory RemoteFunction. Read-only:
+-- no trade actions, no inventory mutation, no unknown remotes.
+local serverTotals = {}
+local serverTotalsBusy = false
+local serverTotalsLastCycle = 0
+local serverTotalsStatus = "waiting for Supreme mapping"
+local SERVER_TOTAL_TTL = 150
+local SERVER_TOTAL_REMOTE_GAP = 1.15
+local SERVER_TOTAL_LABEL = "__SupremePlayerTotal"
+
+local function ownedQuantity(value)
+    if type(value) == "number" then
+        if value == value and value > 0 and value < math.huge then
+            return math.max(1, math.floor(value))
+        end
+        return 0
+    end
+    if type(value) == "boolean" then return value and 1 or 0 end
+    if type(value) == "table" then
+        for _, field in ipairs({"Amount", "Quantity", "Count", "Owned", "Value"}) do
+            local n = tonumber(value[field])
+            if n and n > 0 and n < math.huge then return math.max(1, math.floor(n)) end
+        end
+        return 1
+    end
+    if type(value) == "string" then
+        local n = tonumber(value)
+        if n and n > 0 then return math.max(1, math.floor(n)) end
+        return 1
+    end
+    return 0
+end
+
+local function sumForeignCollection(collectionName, collection, totalState)
+    if type(collection) ~= "table" then return end
+    local owned = collection.Owned
+    if type(owned) ~= "table" then
+        totalState.missingOwned = totalState.missingOwned + 1
+        return
+    end
+    for key, raw in pairs(owned) do
+        local itemKey, quantity
+        if type(key) == "number" and type(raw) == "string" then
+            -- Array form: {"ItemDatabaseKey", ...}
+            itemKey, quantity = raw, 1
+        elseif type(key) == "number" and type(raw) == "table" then
+            itemKey = raw.ItemID or raw.ItemId or raw.Id or raw.Key or raw.Name
+            quantity = ownedQuantity(raw)
+        else
+            itemKey, quantity = tostring(key), ownedQuantity(raw)
+        end
+        if itemKey and quantity > 0 then
+            local prefix = collectionName == "Pets" and "p:" or "i:"
+            local mappedEntry = state.mapped and state.mapped.byKey
+                and state.mapped.byKey[prefix .. tostring(itemKey)]
+            if mappedEntry and isTrackedValue(mappedEntry.v) then
+                totalState.total, totalState.known =
+                    addNumericValue(totalState.total, totalState.known, mappedEntry.v, quantity)
+                totalState.items = totalState.items + quantity
+            elseif mappedEntry and hasTierValue(mappedEntry.t) then
+                totalState.tier = totalState.tier + quantity
+                totalState.items = totalState.items + quantity
+            else
+                totalState.unknown = totalState.unknown + quantity
+                totalState.items = totalState.items + quantity
+            end
+        end
+    end
+end
+
+local function calculateForeignTotal(payload)
+    if type(payload) ~= "table" then return nil, "inventory response is not a table" end
+    local data = type(payload.Data) == "table" and payload.Data or payload
+    if type(data.Weapons) ~= "table" and type(data.Pets) ~= "table" then
+        return nil, "response has no Weapons/Pets collections"
+    end
+    local result = {total = 0, known = 0, items = 0, tier = 0, unknown = 0, missingOwned = 0}
+    sumForeignCollection("Weapons", data.Weapons, result)
+    sumForeignCollection("Pets", data.Pets, result)
+    if result.missingOwned >= 2 then
+        return nil, "Weapons/Pets Owned sections missing"
+    end
+    return result
+end
+
+local function getProfileInventoryRemote()
+    local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+    local extras = remotes and remotes:FindFirstChild("Extras")
+    local remote = extras and extras:FindFirstChild("GetFullInventory")
+    if remote and remote:IsA("RemoteFunction") then return remote end
+    return nil
+end
+
+local function refreshServerPlayerTotals()
+    if serverTotalsBusy or state.status ~= "ok" or not state.mapped then return end
+    local remote = getProfileInventoryRemote()
+    if not remote then
+        serverTotalsStatus = "official profile remote unavailable"
+        return
+    end
+    serverTotalsBusy = true
+    serverTotalsStatus = "scanning server players..."
+    task.spawn(function()
+        local ok, err = pcall(function()
+            local currentPlayers = Players:GetPlayers()
+            local updated = {}
+            for _, target in ipairs(currentPlayers) do
+                if stopped or not textGui.Parent then break end
+                if target ~= player and target.Parent == Players then
+                    local cached = serverTotals[target.UserId]
+                    if cached and os.clock() - cached.at < SERVER_TOTAL_TTL then
+                        updated[target.UserId] = cached
+                    else
+                        local requestOk, payload = pcall(function()
+                            -- This exact username argument was confirmed by the user's
+                            -- Arceus X diagnostic against this official RemoteFunction.
+                            return remote:InvokeServer(target.Name)
+                        end)
+                        if requestOk then
+                            local total, parseError = calculateForeignTotal(payload)
+                            if total then
+                                total.at = os.clock()
+                                total.name = target.Name
+                                total.status = "ok"
+                                updated[target.UserId] = total
+                            else
+                                updated[target.UserId] = {
+                                    at = os.clock(), name = target.Name,
+                                    status = "parse-error", error = parseError
+                                }
+                            end
+                        else
+                            updated[target.UserId] = {
+                                at = os.clock(), name = target.Name,
+                                status = "request-error", error = tostring(payload):sub(1, 120)
+                            }
+                        end
+                        serverTotals[target.UserId] = updated[target.UserId]
+                        task.wait(SERVER_TOTAL_REMOTE_GAP)
+                    end
+                end
+            end
+            for userId, cached in pairs(serverTotals) do
+                local stillHere = false
+                for _, target in ipairs(Players:GetPlayers()) do
+                    if target.UserId == userId then stillHere = true break end
+                end
+                if not stillHere then serverTotals[userId] = nil end
+            end
+            for userId, cached in pairs(updated) do serverTotals[userId] = cached end
+            local successCount, failedCount = 0, 0
+            for _, target in ipairs(Players:GetPlayers()) do
+                if target ~= player then
+                    local entry = serverTotals[target.UserId]
+                    if entry and entry.status == "ok" then successCount = successCount + 1
+                    else failedCount = failedCount + 1 end
+                end
+            end
+            serverTotalsStatus = "server totals: " .. tostring(successCount)
+                .. " ready / " .. tostring(failedCount) .. " pending or failed"
+            serverTotalsLastCycle = os.clock()
+        end)
+        if not ok then serverTotalsStatus = "scan error: " .. tostring(err):sub(1, 140) end
+        serverTotalsBusy = false
+    end)
+end
+
+local function playerRowTotalText(entry)
+    if not entry then return "SUPREME • ..." end
+    if entry.status ~= "ok" then return "SUPREME • ?" end
+    local text = "Σ " .. formatValue(entry.total)
+    if entry.unknown > 0 or entry.tier > 0 then
+        text = text .. " *"
+    end
+    return text
+end
+
+local function updateServerPlayerLabels()
+    local roots = {playerGui}
+    local coreGui
+    pcall(function() coreGui = game:GetService("CoreGui") end)
+    if coreGui then table.insert(roots, coreGui) end
+    local foundRows = {}
+    local playersNow = Players:GetPlayers()
+    for _, root in ipairs(roots) do
+        if root then
+            local descendants = {}
+            pcall(function() descendants = root:GetDescendants() end)
+            for _, node in ipairs(descendants) do
+                if node:IsA("TextLabel") or node:IsA("TextButton") then
+                    local textValue = ""
+                    pcall(function() textValue = clean(node.Text) end)
+                    if textValue ~= "" then
+                        for _, target in ipairs(playersNow) do
+                            if target ~= player then
+                                local lowerText = string.lower(textValue)
+                                local lowerName = string.lower(target.Name)
+                                if lowerText == lowerName
+                                    or lowerText:find("@" .. lowerName, 1, true)
+                                    or lowerText:find(lowerName, 1, true) then
+                                    local row = node.Parent
+                                    while row and row ~= root do
+                                        if row:IsA("GuiObject")
+                                            and row.AbsoluteSize.X >= 90
+                                            and row.AbsoluteSize.Y >= 18
+                                            and row.AbsoluteSize.Y <= 110 then
+                                            break
+                                        end
+                                        row = row.Parent
+                                    end
+                                    if row and row:IsA("GuiObject") then
+                                        local existing = row:FindFirstChild(SERVER_TOTAL_LABEL)
+                                        if not existing then
+                                            existing = Instance.new("TextLabel")
+                                            existing.Name = SERVER_TOTAL_LABEL
+                                            existing.BackgroundTransparency = 1
+                                            existing.BorderSizePixel = 0
+                                            existing.Font = Enum.Font.GothamSemibold
+                                            existing.TextSize = 10
+                                            existing.TextXAlignment = Enum.TextXAlignment.Right
+                                            existing.TextYAlignment = Enum.TextYAlignment.Center
+                                            existing.TextColor3 = Color3.fromRGB(105, 220, 190)
+                                            existing.TextStrokeTransparency = 0.65
+                                            existing.ZIndex = math.max(2, node.ZIndex + 1)
+                                            existing.AnchorPoint = Vector2.new(1, 0.5)
+                                            existing.Position = UDim2.new(1, -6, 0.5, 0)
+                                            existing.Size = UDim2.new(0, 92, 0, 20)
+                                            existing.Parent = row
+                                        end
+                                        local entry = serverTotals[target.UserId]
+                                        existing.Text = playerRowTotalText(entry)
+                                        existing.Visible = true
+                                        foundRows[target.UserId] = true
+                                    end
+                                    break
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    -- Hide labels on rows that were recycled by the game's scrolling list.
+    for _, root in ipairs(roots) do
+        if root then
+            local descendants = {}
+            pcall(function() descendants = root:GetDescendants() end)
+            for _, node in ipairs(descendants) do
+                if node.Name == SERVER_TOTAL_LABEL and node:IsA("TextLabel") then
+                    local row = node.Parent
+                    local rowText = ""
+                    if row then
+                        for _, child in ipairs(row:GetDescendants()) do
+                            if child:IsA("TextLabel") or child:IsA("TextButton") then
+                                local candidate = clean(child.Text)
+                                if candidate ~= "" then rowText = rowText .. " " .. candidate end
+                            end
+                        end
+                    end
+                    local belongs = false
+                    for _, target in ipairs(playersNow) do
+                        if target ~= player and rowText:lower():find(target.Name:lower(), 1, true) then
+                            belongs = true break
+                        end
+                    end
+                    node.Visible = belongs
+                end
+            end
+        end
+    end
+end
+
+local nextServerLabelRefresh = 0
+local nextServerTotalsRefresh = 0
+
 local lastDiagnosticRefresh = 0
 local function updateUi()
     if state.status == "ok" then
