@@ -1070,7 +1070,7 @@ local function recordCoverage(tile, name, quantity, group, value, tierText, reso
     entry.count = entry.count + math.max(1, tonumber(quantity) or 1)
 end
 
-local title, output, collapsed
+local title, output, collapsed, serverStatusLabel
 
 local function loadValues(force)
     if state.busy then return end
@@ -3103,6 +3103,30 @@ output.TextColor3 = Color3.fromRGB(196, 201, 211)
 output.Text = "Connecting to Supreme Values..."
 output.ZIndex = 201
 output.Parent = panel
+local serverStatusLabel = Instance.new("TextLabel")
+serverStatusLabel.Name = "ServerTotalsLiveStatus"
+serverStatusLabel.Size = UDim2.new(1, -20, 0, 27)
+serverStatusLabel.Position = UDim2.fromOffset(10, 42)
+serverStatusLabel.BackgroundColor3 = Color3.fromRGB(19, 27, 29)
+serverStatusLabel.BackgroundTransparency = 0.08
+serverStatusLabel.BorderSizePixel = 0
+serverStatusLabel.Font = Enum.Font.RobotoMono
+serverStatusLabel.TextSize = 9
+serverStatusLabel.TextColor3 = Color3.fromRGB(126, 224, 194)
+serverStatusLabel.TextXAlignment = Enum.TextXAlignment.Left
+serverStatusLabel.TextYAlignment = Enum.TextYAlignment.Center
+serverStatusLabel.TextWrapped = true
+serverStatusLabel.Text = "SERVER TOTALS  •  waiting for Supreme mapping"
+serverStatusLabel.ZIndex = 202
+serverStatusLabel.Parent = panel
+local serverStatusCorner = Instance.new("UICorner")
+serverStatusCorner.CornerRadius = UDim.new(0, 7)
+serverStatusCorner.Parent = serverStatusLabel
+local serverStatusPadding = Instance.new("UIPadding")
+serverStatusPadding.PaddingLeft = UDim.new(0, 7)
+serverStatusPadding.PaddingRight = UDim.new(0, 5)
+serverStatusPadding.Parent = serverStatusLabel
+
 local outputCorner = Instance.new("UICorner")
 outputCorner.CornerRadius = UDim.new(0, 9)
 outputCorner.Parent = output
@@ -3178,7 +3202,7 @@ copyStroke.Parent = copyButton
 __bootStage("BOOT 05/06 — MAIN UI CREATED", "Starting buttons and inventory/trade scanners...")
 collapsed = true
 local expandedSize = UDim2.fromOffset(290, 314)
-local collapsedSize = UDim2.fromOffset(176, 38)
+local collapsedSize = UDim2.fromOffset(290, 74)
 local function setCollapsed(value)
     collapsed = value
     local targetSize = collapsed and collapsedSize or expandedSize
@@ -3186,6 +3210,7 @@ local function setCollapsed(value)
         Size = targetSize
     }):Play()
     output.Visible = not collapsed
+    serverStatusLabel.Visible = true
     hopButton.Visible = not collapsed
     exportButton.Visible = not collapsed
     copyButton.Visible = not collapsed
@@ -3941,6 +3966,7 @@ local serverTotals = {}
 local serverTotalsBusy = false
 local serverTotalsLastCycle = 0
 local serverTotalsStatus = "waiting for Supreme mapping"
+local serverScanProgress = {total = 0, done = 0, ok = 0, failed = 0, current = "waiting for Supreme mapping"}
 local SERVER_TOTAL_TTL = 150
 local SERVER_TOTAL_REMOTE_GAP = 1.15
 local SERVER_TOTAL_LABEL = "__SupremePlayerTotal"
@@ -4037,6 +4063,11 @@ local function refreshServerPlayerTotals()
     end
     serverTotalsBusy = true
     serverTotalsStatus = "scanning server players..."
+    serverScanProgress.total = math.max(0, #Players:GetPlayers() - 1)
+    serverScanProgress.done = 0
+    serverScanProgress.ok = 0
+    serverScanProgress.failed = 0
+    serverScanProgress.current = "starting scan"
     task.spawn(function()
         local ok, err = pcall(function()
             local currentPlayers = Players:GetPlayers()
@@ -4044,9 +4075,13 @@ local function refreshServerPlayerTotals()
             for _, target in ipairs(currentPlayers) do
                 if stopped or not textGui.Parent then break end
                 if target ~= player and target.Parent == Players then
+                    serverScanProgress.current = "checking " .. target.Name
                     local cached = serverTotals[target.UserId]
                     if cached and os.clock() - cached.at < SERVER_TOTAL_TTL then
                         updated[target.UserId] = cached
+                        serverScanProgress.done = serverScanProgress.done + 1
+                        if cached.status == "ok" then serverScanProgress.ok = serverScanProgress.ok + 1
+                        else serverScanProgress.failed = serverScanProgress.failed + 1 end
                     else
                         local requestOk, payload = pcall(function()
                             -- This exact username argument was confirmed by the user's
@@ -4073,6 +4108,12 @@ local function refreshServerPlayerTotals()
                             }
                         end
                         serverTotals[target.UserId] = updated[target.UserId]
+                        serverScanProgress.done = serverScanProgress.done + 1
+                        if updated[target.UserId] and updated[target.UserId].status == "ok" then
+                            serverScanProgress.ok = serverScanProgress.ok + 1
+                        else
+                            serverScanProgress.failed = serverScanProgress.failed + 1
+                        end
                         task.wait(SERVER_TOTAL_REMOTE_GAP)
                     end
                 end
@@ -4093,11 +4134,18 @@ local function refreshServerPlayerTotals()
                     else failedCount = failedCount + 1 end
                 end
             end
+            serverScanProgress.ok = successCount
+            serverScanProgress.failed = failedCount
+            serverScanProgress.done = successCount + failedCount
+            serverScanProgress.current = "cycle complete"
             serverTotalsStatus = "server totals: " .. tostring(successCount)
                 .. " ready / " .. tostring(failedCount) .. " pending or failed"
             serverTotalsLastCycle = os.clock()
         end)
-        if not ok then serverTotalsStatus = "scan error: " .. tostring(err):sub(1, 140) end
+        if not ok then
+            serverTotalsStatus = "scan error: " .. tostring(err):sub(1, 140)
+            serverScanProgress.current = "ERROR: " .. tostring(err):sub(1, 100)
+        end
         serverTotalsBusy = false
     end)
 end
@@ -4213,8 +4261,25 @@ local nextServerTotalsRefresh = 0
 
 local lastDiagnosticRefresh = 0
 local function updateUi()
+    local scan = serverScanProgress
+    local serverLine = "SERVER TOTALS  •  " .. tostring(scan.ok) .. "/" .. tostring(scan.total)
+        .. " ready  |  " .. tostring(scan.failed) .. " failed"
+    if serverTotalsBusy then
+        serverLine = serverLine .. "  |  " .. tostring(scan.done) .. "/" .. tostring(scan.total)
+            .. "  " .. tostring(scan.current)
+    elseif state.status ~= "ok" then
+        serverLine = "SERVER TOTALS  •  waiting: " .. tostring(state.loadProgress or state.status)
+    elseif scan.total == 0 then
+        serverLine = "SERVER TOTALS  •  no other players in this server"
+    elseif scan.current == "cycle complete" then
+        serverLine = serverLine .. "  |  scan complete"
+    else
+        serverLine = serverLine .. "  |  " .. tostring(scan.current)
+    end
+    serverStatusLabel.Text = serverLine
+
     if state.status == "ok" then
-        title.Text = collapsed and "SUPREME" or "SUPREME  /  READY"
+        title.Text = collapsed and "SUPREME CHECKER" or "SUPREME  /  READY"
     else
         title.Text = collapsed and "SUPREME" or "SUPREME  /  " .. string.upper(state.status)
     end
