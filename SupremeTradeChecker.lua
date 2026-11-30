@@ -3105,7 +3105,7 @@ output.ZIndex = 201
 output.Parent = panel
 serverStatusLabel = Instance.new("TextLabel")
 serverStatusLabel.Name = "ServerTotalsLiveStatus"
-serverStatusLabel.Size = UDim2.new(1, -20, 0, 27)
+serverStatusLabel.Size = UDim2.new(1, -20, 0, 32)
 serverStatusLabel.Position = UDim2.fromOffset(10, 42)
 serverStatusLabel.BackgroundColor3 = Color3.fromRGB(19, 27, 29)
 serverStatusLabel.BackgroundTransparency = 0.08
@@ -3202,7 +3202,7 @@ copyStroke.Parent = copyButton
 __bootStage("BOOT 05/06 — MAIN UI CREATED", "Starting buttons and inventory/trade scanners...")
 collapsed = true
 local expandedSize = UDim2.fromOffset(290, 314)
-local collapsedSize = UDim2.fromOffset(290, 74)
+local collapsedSize = UDim2.fromOffset(290, 80)
 local function setCollapsed(value)
     collapsed = value
     local targetSize = collapsed and collapsedSize or expandedSize
@@ -4275,6 +4275,28 @@ local function updateUi()
         serverLine = serverLine .. "  |  scan complete"
     else
         serverLine = serverLine .. "  |  " .. tostring(scan.current)
+    end
+    local playerLines = {}
+    local shownPlayers = 0
+    local remainingPlayers = 0
+    for _, target in ipairs(Players:GetPlayers()) do
+        if target ~= player then
+            local entry = serverTotals[target.UserId]
+            if shownPlayers < 3 then
+                local valueText = entry and entry.status == "ok"
+                    and formatValue(entry.total) or (entry and tostring(entry.status) or "...")
+                table.insert(playerLines, target.Name .. "=" .. valueText)
+                shownPlayers = shownPlayers + 1
+            else
+                remainingPlayers = remainingPlayers + 1
+            end
+        end
+    end
+    if remainingPlayers > 0 then
+        table.insert(playerLines, "+" .. tostring(remainingPlayers) .. " more")
+    end
+    if #playerLines > 0 then
+        serverLine = serverLine .. "\\n" .. table.concat(playerLines, "  |  ")
     end
     serverStatusLabel.Text = serverLine
 
