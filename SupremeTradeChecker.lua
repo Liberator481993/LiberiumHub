@@ -3804,6 +3804,10 @@ local function buildDiagnostic()
         "Last error: " .. tostring(state.lastError or "none"),
         "",
         "Hop server: " .. tostring(hopStatus),
+        "SERVER SCAN PROGRESS: " .. tostring(serverScanProgress.done) .. "/"
+            .. tostring(serverScanProgress.total) .. " | ok=" .. tostring(serverScanProgress.ok)
+            .. " | failed=" .. tostring(serverScanProgress.failed)
+            .. " | current=" .. tostring(serverScanProgress.current),
         "SERVER PLAYER SUPREME TOTALS: " .. tostring(serverTotalsStatus)
             .. " | cached players=" .. tostring((function()
                 local n = 0
@@ -3817,7 +3821,7 @@ local function buildDiagnostic()
                     local entry = serverTotals[target.UserId]
                     if entry and entry.status == "ok" then
                         table.insert(rows, target.Name .. "=" .. formatValue(entry.total)
-                            .. " (valued=" .. tostring(entry.known)
+                            .. " (valued=" .. tostring(entry.known) .. "/" .. tostring(entry.items)
                             .. ", unknown=" .. tostring(entry.unknown)
                             .. ", tier=" .. tostring(entry.tier) .. ")")
                     else
@@ -4343,7 +4347,9 @@ local function updateUi()
             if shownPlayers < 3 then
                 local valueText
                 if entry and entry.status == "ok" then
-                    valueText = formatValue(entry.total)
+                    valueText = formatValue(entry.total) .. " ("
+                        .. tostring(entry.known) .. "/" .. tostring(entry.items)
+                        .. " valued, ?" .. tostring(entry.unknown) .. ")"
                 elseif entry then
                     valueText = "ERR:" .. tostring(entry.status)
                     if entry.error and entry.error ~= "" then
