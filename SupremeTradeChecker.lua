@@ -3927,9 +3927,121 @@ exportButton.Activated:Connect(function()
     end)
 end)
 
+local function showManualDiagnostic(report)
+    local old = playerGui:FindFirstChild("SupremeDiagnosticCopyFallback")
+    if old then pcall(function() old:Destroy() end) end
+
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "SupremeDiagnosticCopyFallback"
+    gui.ResetOnSpawn = false
+    gui.IgnoreGuiInset = true
+    gui.DisplayOrder = 100000
+    gui.Parent = playerGui
+
+    local shade = Instance.new("Frame")
+    shade.Size = UDim2.fromScale(1, 1)
+    shade.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    shade.BackgroundTransparency = 0.28
+    shade.BorderSizePixel = 0
+    shade.Parent = gui
+
+    local frame = Instance.new("Frame")
+    frame.AnchorPoint = Vector2.new(0.5, 0.5)
+    frame.Position = UDim2.fromScale(0.5, 0.5)
+    frame.Size = UDim2.new(0.94, 0, 0.82, 0)
+    frame.BackgroundColor3 = Color3.fromRGB(18, 20, 27)
+    frame.BorderSizePixel = 0
+    frame.Parent = shade
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 12)
+    corner.Parent = frame
+
+    local heading = Instance.new("TextLabel")
+    heading.BackgroundTransparency = 1
+    heading.Position = UDim2.fromOffset(12, 8)
+    heading.Size = UDim2.new(1, -60, 0, 28)
+    heading.Font = Enum.Font.GothamBold
+    heading.TextSize = 13
+    heading.TextColor3 = Color3.fromRGB(225, 232, 241)
+    heading.TextXAlignment = Enum.TextXAlignment.Left
+    heading.Text = "FULL DIAGNOSTIC • MANUAL COPY"
+    heading.Parent = frame
+
+    local close = Instance.new("TextButton")
+    close.AnchorPoint = Vector2.new(1, 0)
+    close.Position = UDim2.new(1, -8, 0, 7)
+    close.Size = UDim2.fromOffset(34, 30)
+    close.BackgroundColor3 = Color3.fromRGB(55, 59, 70)
+    close.TextColor3 = Color3.new(1, 1, 1)
+    close.Font = Enum.Font.GothamBold
+    close.TextSize = 16
+    close.Text = "×"
+    close.Parent = frame
+    close.Activated:Connect(function() gui:Destroy() end)
+
+    local hint = Instance.new("TextLabel")
+    hint.BackgroundTransparency = 1
+    hint.Position = UDim2.new(0, 12, 0, 37)
+    hint.Size = UDim2.new(1, -24, 0, 34)
+    hint.Font = Enum.Font.Roboto
+    hint.TextSize = 11
+    hint.TextWrapped = true
+    hint.TextColor3 = Color3.fromRGB(170, 190, 202)
+    hint.TextXAlignment = Enum.TextXAlignment.Left
+    hint.Text = "Нажми SELECT ALL, затем удерживай текст → Выбрать всё → Копировать."
+    hint.Parent = frame
+
+    local selectAll = Instance.new("TextButton")
+    selectAll.Position = UDim2.new(0, 10, 0, 74)
+    selectAll.Size = UDim2.new(1, -20, 0, 34)
+    selectAll.BackgroundColor3 = Color3.fromRGB(42, 87, 105)
+    selectAll.TextColor3 = Color3.new(1, 1, 1)
+    selectAll.Font = Enum.Font.GothamBold
+    selectAll.TextSize = 12
+    selectAll.Text = "SELECT ALL TEXT"
+    selectAll.Parent = frame
+
+    local scroll = Instance.new("ScrollingFrame")
+    scroll.Position = UDim2.new(0, 10, 0, 116)
+    scroll.Size = UDim2.new(1, -20, 1, -126)
+    scroll.BackgroundColor3 = Color3.fromRGB(8, 10, 14)
+    scroll.BorderSizePixel = 0
+    scroll.ScrollBarThickness = 6
+    scroll.CanvasSize = UDim2.new(0, 0, 0, 6000)
+    scroll.Parent = frame
+
+    local textBox = Instance.new("TextBox")
+    textBox.Name = "FullDiagnosticText"
+    textBox.Position = UDim2.fromOffset(6, 6)
+    textBox.Size = UDim2.new(1, -18, 0, 5900)
+    textBox.BackgroundTransparency = 1
+    textBox.ClearTextOnFocus = false
+    textBox.MultiLine = true
+    textBox.TextEditable = true
+    textBox.TextWrapped = true
+    textBox.TextXAlignment = Enum.TextXAlignment.Left
+    textBox.TextYAlignment = Enum.TextYAlignment.Top
+    textBox.Font = Enum.Font.Code
+    textBox.TextSize = 10
+    textBox.TextColor3 = Color3.fromRGB(190, 224, 214)
+    textBox.Text = report
+    textBox.Parent = scroll
+
+    selectAll.Activated:Connect(function()
+        pcall(function()
+            textBox:CaptureFocus()
+            textBox.SelectionStart = 1
+            textBox.CursorPosition = #report + 1
+        end)
+        selectAll.Text = "TEXT SELECTED — COPY"
+    end)
+end
+
 copyButton.Activated:Connect(function()
     local report = buildDiagnostic()
-    copyButton.Text = copyText(report) and "COPIED — SEND THE TEXT" or "CLIPBOARD API UNAVAILABLE"
+    local copied = copyText(report)
+    showManualDiagnostic(report)
+    copyButton.Text = copied and "REPORT OPENED • CLIPBOARD TRIED" or "REPORT OPENED • MANUAL COPY"
     task.delay(3, function()
         if copyButton and copyButton.Parent then
             copyButton.Text = "COPY FULL DIAGNOSTIC"
@@ -3976,8 +4088,8 @@ local serverTotalsLastCycle = 0
 local serverTotalsStatus = "waiting for Supreme mapping"
 local serverScanProgress = {total = 0, done = 0, ok = 0, failed = 0, current = "waiting for Supreme mapping"}
 local nextServerTotalsRefresh = 0
-local SERVER_TOTAL_TTL = 150
-local SERVER_TOTAL_REMOTE_GAP = 1.15
+local SERVER_TOTAL_TTL = 8
+local SERVER_TOTAL_REMOTE_GAP = 0.35
 local SERVER_TOTAL_REQUEST_TIMEOUT = 10
 local SERVER_TOTAL_LABEL = "__SupremePlayerTotal"
 
