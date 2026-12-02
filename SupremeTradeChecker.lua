@@ -166,7 +166,11 @@ local state = {
     coverageSeenTrade = {},
     inventoryScanStatus = "not started",
     inventoryScanError = "none",
-    inventoryScanCount = 0
+    inventoryScanCount = 0,
+    foreignProfileStatus = "not detected",
+    foreignProfileItems = 0,
+    foreignProfileValued = 0,
+    foreignProfileTotal = 0
 }
 local stopped = false
 local coreTestsPassed = false
@@ -3020,6 +3024,96 @@ local function scanInventory()
     end
     state.inventoryScreenList = table.concat(screenNames, ", ")
 
+local function scanForeignProfileCards()
+    local roots = {playerGui}
+    local coreGui
+    pcall(function() coreGui = game:GetService("CoreGui") end)
+    if coreGui then table.insert(roots, coreGui) end
+    local profileRoots, seenRoots = {}, {}
+    local function isProfileName(name)
+        local lower = string.lower(tostring(name or ""))
+        return lower:find("profile", 1, true) ~= nil
+            or lower:find("viewplayer", 1, true) ~= nil
+            or lower:find("playerinfo", 1, true) ~= nil
+    end
+    for _, root in ipairs(roots) do
+        local descendants = {}
+        pcall(function() descendants = root:GetDescendants() end)
+        for _, node in ipairs(descendants) do
+            if node:IsA("GuiObject") and isProfileName(node.Name) and visible(node) then
+                if not seenRoots[node] then
+                    seenRoots[node] = true
+                    table.insert(profileRoots, node)
+                end
+            end
+        end
+    end
+
+    local bestTotal, bestItems, bestKnown = 0, 0, 0
+    local activeProfileCount = 0
+    for _, profileRoot in ipairs(profileRoots) do
+        local total, items, known = 0, 0, 0
+        local descendants = {}
+        pcall(function() descendants = profileRoot:GetDescendants() end)
+        for _, tile in ipairs(descendants) do
+            if tile:IsA("GuiObject") and visible(tile)
+                and tile:FindFirstChild("Container")
+                and tile:FindFirstChild("ItemName") then
+                local name, quantity = itemData(tile)
+                if name or hasItemIcon(tile) then
+                    local value, resolvedName, tierText, category = valueOf(tile, name)
+                    items = items + quantity
+                    if isTrackedValue(value) then
+                        total, known = addNumericValue(total, known, value, quantity)
+                        updateTileBadge(tile, value, quantity, "inventory", nil, category, resolvedName or name)
+                    elseif hasTierValue(tierText) then
+                        updateTileBadge(tile, nil, quantity, "inventory", tierText, category, resolvedName or name)
+                    else
+                        updateTileBadge(tile, nil, quantity, "inventory", nil, category, resolvedName or name)
+                    end
+                end
+            end
+        end
+        if items > 0 then
+            activeProfileCount = activeProfileCount + 1
+            if items > bestItems then
+                bestTotal, bestItems, bestKnown = total, items, known
+            end
+            local totalLabel = profileRoot:FindFirstChild("__SupremeProfileTotal")
+            if not totalLabel then
+                totalLabel = Instance.new("TextLabel")
+                totalLabel.Name = "__SupremeProfileTotal"
+                totalLabel.BackgroundColor3 = Color3.fromRGB(18, 24, 29)
+                totalLabel.BackgroundTransparency = 0.12
+                totalLabel.BorderSizePixel = 0
+                totalLabel.Font = Enum.Font.GothamSemibold
+                totalLabel.TextSize = 11
+                totalLabel.TextColor3 = Color3.fromRGB(126, 224, 194)
+                totalLabel.TextXAlignment = Enum.TextXAlignment.Left
+                totalLabel.ZIndex = 100
+                totalLabel.Parent = profileRoot
+                local corner = Instance.new("UICorner")
+                corner.CornerRadius = UDim.new(0, 5)
+                corner.Parent = totalLabel
+                local padding = Instance.new("UIPadding")
+                padding.PaddingLeft = UDim.new(0, 7)
+                padding.Parent = totalLabel
+            end
+            totalLabel.Position = UDim2.new(0, 6, 0, 6)
+            totalLabel.Size = UDim2.new(1, -12, 0, 23)
+            totalLabel.Text = "SUPREME Σ " .. formatValue(total)
+                .. "  •  " .. tostring(known) .. "/" .. tostring(items) .. " valued"
+            totalLabel.Visible = true
+        end
+    end
+    state.foreignProfileItems = bestItems
+    state.foreignProfileValued = bestKnown
+    state.foreignProfileTotal = bestTotal
+    state.foreignProfileStatus = activeProfileCount > 0
+        and ("visible profile cards: " .. tostring(activeProfileCount))
+        or ("no visible profile inventory root found (" .. tostring(#profileRoots) .. " profile roots)")
+end
+
     state.latestInventory =
         "InventoryModule: " .. tostring(state.inventoryModuleStatus)
         .. " | Data entries: " .. tostring(state.inventoryDataEntries)
@@ -3866,6 +3960,11 @@ local function buildDiagnostic()
         "Inventory scan attempts: " .. tostring(state.inventoryScanCount),
         "Inventory scan status: " .. tostring(state.inventoryScanStatus),
         "Inventory scan error: " .. tostring(state.inventoryScanError),
+        "Foreign profile card scan: " .. tostring(state.foreignProfileStatus),
+        "Foreign profile scan error: " .. tostring(state.foreignProfileScanError or "none"),
+        "Foreign profile total: " .. formatValue(state.foreignProfileTotal or 0)
+            .. " | valued=" .. tostring(state.foreignProfileValued or 0)
+            .. "/" .. tostring(state.foreignProfileItems or 0),
         "INVENTORY VALUE COVERAGE (all visible item types):",
         formatCoverageItems(state.coverageInventory),
         "TRADE VALUE COVERAGE (all visible offered items):",
@@ -4677,6 +4776,8 @@ task.spawn(function()
             end)
             state.inventoryScanStatus = scanOk and "completed" or "FAILED"
             state.inventoryScanError = scanOk and "none" or tostring(scanError):sub(1, 1800)
+            local profileOk, profileError = pcall(scanForeignProfileCards)
+            state.foreignProfileScanError = profileOk and "none" or tostring(profileError):sub(1, 500)
             nextInventoryScan = os.clock() + 1.25
         end
         if state.mapped and not serverTotalsBusy and os.clock() >= nextServerTotalsRefresh then
