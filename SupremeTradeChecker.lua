@@ -2852,6 +2852,7 @@ local function scanModuleInventory()
         state.inventoryGuiFrames = #guiTiles
         state.inventoryGuiValued = guiKnown
         state.inventoryGuiItems = guiCount
+        state.inventoryNumericTotal = total
         state.inventoryGuiPath = "InventoryModule.GUI.MyInventory.Main.Weapons.Items"
             .. (petRoot and " + Pets.Items" or "")
 
@@ -2875,6 +2876,7 @@ local function scanModuleInventory()
         state.inventoryGuiFrames = 0
         state.inventoryGuiValued = 0
         state.inventoryGuiItems = 0
+        state.inventoryNumericTotal = total
         state.inventoryGuiStructure = "GUI reference type=" .. typeof(gui) .. " | Frame root not found"
     end
     state.inventoryFrameParents = "parented=" .. tostring(parentedFrames)
@@ -3105,7 +3107,7 @@ output.ZIndex = 201
 output.Parent = panel
 serverStatusLabel = Instance.new("TextLabel")
 serverStatusLabel.Name = "ServerTotalsLiveStatus"
-serverStatusLabel.Size = UDim2.new(1, -20, 0, 32)
+serverStatusLabel.Size = UDim2.new(1, -20, 0, 42)
 serverStatusLabel.Position = UDim2.fromOffset(10, 42)
 serverStatusLabel.BackgroundColor3 = Color3.fromRGB(19, 27, 29)
 serverStatusLabel.BackgroundTransparency = 0.08
@@ -3202,7 +3204,7 @@ copyStroke.Parent = copyButton
 __bootStage("BOOT 05/06 — MAIN UI CREATED", "Starting buttons and inventory/trade scanners...")
 collapsed = true
 local expandedSize = UDim2.fromOffset(290, 314)
-local collapsedSize = UDim2.fromOffset(290, 80)
+local collapsedSize = UDim2.fromOffset(290, 92)
 local function setCollapsed(value)
     collapsed = value
     local targetSize = collapsed and collapsedSize or expandedSize
@@ -3969,6 +3971,7 @@ local serverTotalsStatus = "waiting for Supreme mapping"
 local serverScanProgress = {total = 0, done = 0, ok = 0, failed = 0, current = "waiting for Supreme mapping"}
 local SERVER_TOTAL_TTL = 150
 local SERVER_TOTAL_REMOTE_GAP = 1.15
+local SERVER_TOTAL_REQUEST_TIMEOUT = 10
 local SERVER_TOTAL_LABEL = "__SupremePlayerTotal"
 
 local function ownedQuantity(value)
@@ -4055,7 +4058,9 @@ local function getProfileInventoryRemote()
 end
 
 local function refreshServerPlayerTotals()
-    if serverTotalsBusy or state.status ~= "ok" or not state.mapped then return end
+    -- A valid mapping remains usable while a background Supreme refresh is running.
+    -- Do not freeze server totals just because state.status temporarily becomes "loading".
+    if serverTotalsBusy or not state.mapped then return end
     local remote = getProfileInventoryRemote()
     if not remote then
         serverTotalsStatus = "official profile remote unavailable"
@@ -4083,11 +4088,28 @@ local function refreshServerPlayerTotals()
                         if cached.status == "ok" then serverScanProgress.ok = serverScanProgress.ok + 1
                         else serverScanProgress.failed = serverScanProgress.failed + 1 end
                     else
-                        local requestOk, payload = pcall(function()
-                            -- This exact username argument was confirmed by the user's
-                            -- Arceus X diagnostic against this official RemoteFunction.
-                            return remote:InvokeServer(target.Name)
+                        -- InvokeServer can yield indefinitely on a stalled profile request.
+                        -- Isolate it and impose a per-player timeout so one player cannot
+                        -- leave every remaining row stuck on SUPREME • ...
+                        local requestState = {done = false, ok = false, payload = nil}
+                        task.spawn(function()
+                            local callOk, result = pcall(function()
+                                -- Username argument confirmed by the user's Arceus X probe.
+                                return remote:InvokeServer(target.Name)
+                            end)
+                            requestState.ok = callOk
+                            requestState.payload = result
+                            requestState.done = true
                         end)
+                        local requestStarted = os.clock()
+                        while not requestState.done
+                            and os.clock() - requestStarted < SERVER_TOTAL_REQUEST_TIMEOUT do
+                            task.wait(0.1)
+                        end
+                        local requestOk = requestState.done and requestState.ok
+                        local payload = requestState.done and requestState.payload
+                            or ("GetFullInventory timeout after "
+                                .. tostring(SERVER_TOTAL_REQUEST_TIMEOUT) .. "s")
                         if requestOk then
                             local total, parseError = calculateForeignTotal(payload)
                             if total then
@@ -4265,16 +4287,19 @@ local function updateUi()
     local serverLine = "SERVER TOTALS  •  " .. tostring(scan.ok) .. "/" .. tostring(scan.total)
         .. " ready  |  " .. tostring(scan.failed) .. " failed"
     if serverTotalsBusy then
-        serverLine = serverLine .. "  |  " .. tostring(scan.done) .. "/" .. tostring(scan.total)
-            .. "  " .. tostring(scan.current)
-    elseif state.status ~= "ok" then
-        serverLine = "SERVER TOTALS  •  waiting: " .. tostring(state.loadProgress or state.status)
+        serverLine = "SERVER " .. tostring(scan.done) .. "/" .. tostring(scan.total)
+            .. "  •  OK " .. tostring(scan.ok) .. "  •  ERR " .. tostring(scan.failed)
+            .. "  •  " .. tostring(scan.current)
+    elseif not state.mapped then
+        serverLine = "SERVER  •  waiting for mapping: " .. tostring(state.loadProgress or state.status)
     elseif scan.total == 0 then
-        serverLine = "SERVER TOTALS  •  no other players in this server"
+        serverLine = "SERVER  •  no other players in this server"
     elseif scan.current == "cycle complete" then
-        serverLine = serverLine .. "  |  scan complete"
+        serverLine = "SERVER  •  " .. tostring(scan.ok) .. "/" .. tostring(scan.total)
+            .. " ready  •  " .. tostring(scan.failed) .. " errors"
     else
-        serverLine = serverLine .. "  |  " .. tostring(scan.current)
+        serverLine = "SERVER  •  " .. tostring(scan.ok) .. "/" .. tostring(scan.total)
+            .. " ready  •  " .. tostring(scan.failed) .. " errors  •  " .. tostring(serverTotalsStatus)
     end
     local playerLines = {}
     local shownPlayers = 0
@@ -4283,8 +4308,17 @@ local function updateUi()
         if target ~= player then
             local entry = serverTotals[target.UserId]
             if shownPlayers < 3 then
-                local valueText = entry and entry.status == "ok"
-                    and formatValue(entry.total) or (entry and tostring(entry.status) or "...")
+                local valueText
+                if entry and entry.status == "ok" then
+                    valueText = formatValue(entry.total)
+                elseif entry then
+                    valueText = "ERR:" .. tostring(entry.status)
+                    if entry.error and entry.error ~= "" then
+                        valueText = valueText .. "(" .. tostring(entry.error):sub(1, 24) .. ")"
+                    end
+                else
+                    valueText = "PENDING"
+                end
                 table.insert(playerLines, target.Name .. "=" .. valueText)
                 shownPlayers = shownPlayers + 1
             else
@@ -4295,9 +4329,14 @@ local function updateUi()
     if remainingPlayers > 0 then
         table.insert(playerLines, "+" .. tostring(remainingPlayers) .. " more")
     end
+    local inventoryLine = "INV " .. tostring(state.inventoryModuleStatus or "not checked")
+        .. "  •  " .. tostring(state.inventoryGuiValued or 0) .. "/"
+        .. tostring(state.inventoryGuiItems or 0) .. " GUI valued"
+        .. "  •  total " .. formatValue(state.inventoryNumericTotal or 0)
     if #playerLines > 0 then
         serverLine = serverLine .. "\n" .. table.concat(playerLines, "  |  ")
     end
+    serverLine = serverLine .. "\n" .. inventoryLine
     serverStatusLabel.Text = serverLine
 
     if state.status == "ok" then
@@ -4357,7 +4396,7 @@ task.spawn(function()
             state.inventoryScanError = scanOk and "none" or tostring(scanError):sub(1, 1800)
             nextInventoryScan = os.clock() + 1.25
         end
-        if state.status == "ok" and os.clock() >= nextServerTotalsRefresh then
+        if state.mapped and os.clock() >= nextServerTotalsRefresh then
             nextServerTotalsRefresh = os.clock() + SERVER_TOTAL_TTL
             refreshServerPlayerTotals()
         end
