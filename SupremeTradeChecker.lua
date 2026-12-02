@@ -4282,9 +4282,9 @@ local serverTotalsLastCycle = 0
 local serverTotalsStatus = "waiting for Supreme mapping"
 local serverScanProgress = {total = 0, done = 0, ok = 0, failed = 0, current = "waiting for Supreme mapping"}
 local nextServerTotalsRefresh = 0
-local SERVER_TOTAL_TTL = 12
-local SERVER_TOTAL_REMOTE_GAP = 0.45
-local SERVER_TOTAL_REQUEST_TIMEOUT = 10
+local SERVER_TOTAL_TTL = 25
+local SERVER_TOTAL_REMOTE_GAP = 0.35
+local SERVER_TOTAL_REQUEST_TIMEOUT = 6
 local SERVER_TOTAL_LABEL = "__SupremePlayerTotal"
 
 local function ownedQuantity(value)
@@ -4473,72 +4473,100 @@ local function refreshServerPlayerTotals()
     task.spawn(function()
         local ok, err = pcall(function()
             local currentPlayers = Players:GetPlayers()
-            local updated = {}
+            local targets = {}
             for _, target in ipairs(currentPlayers) do
-                if stopped or not textGui.Parent then break end
                 if target ~= player and target.Parent == Players then
-                    serverScanProgress.current = "checking " .. target.Name
-                    local cached = serverTotals[target.UserId]
-                    local cachedTtl = cached and cached.status == "ok"
-                        and SERVER_TOTAL_TTL or 8
-                    if cached and os.clock() - cached.at < cachedTtl then
-                        updated[target.UserId] = cached
-                        serverScanProgress.done = serverScanProgress.done + 1
-                        if cached.status == "ok" then serverScanProgress.ok = serverScanProgress.ok + 1
-                        else serverScanProgress.failed = serverScanProgress.failed + 1 end
-                    else
-                        -- InvokeServer is isolated and bounded. The known mobile
-                        -- contract is username-first; if it returns a non-inventory
-                        -- shape, retry once with UserId rather than caching PENDING.
-                        local requestOk, payload, requestError =
-                            invokeProfileInventory(remote, target, target.Name)
-                        local total, parseError
-                        if requestOk then
-                            total, parseError = calculateForeignTotal(payload)
-                        else
-                            parseError = requestError
-                        end
-                        -- Retry with UserId when the username form errors, times
-                        -- out, or returns a wrapper the parser cannot recognize.
-                        if not total then
-                            local idOk, idPayload, idError =
-                                invokeProfileInventory(remote, target, target.UserId)
-                            if idOk then
-                                local idTotal, idParseError = calculateForeignTotal(idPayload)
-                                if idTotal then
-                                    total, payload = idTotal, idPayload
-                                    requestOk, parseError = true, nil
+                    table.insert(targets, target)
+                end
+            end
+            local updated = {}
+            local nextTargetIndex = 0
+            local workersDone = 0
+            local workerCount = math.min(3, #targets)
+            serverScanProgress.total = #targets
+            serverScanProgress.done = 0
+            serverScanProgress.ok = 0
+            serverScanProgress.failed = 0
+
+            -- Three bounded workers keep a full public server from being scanned
+            -- serially. Each player still gets a timeout and a short request gap.
+            for worker = 1, workerCount do
+                task.spawn(function()
+                    local workerOk, workerError = pcall(function()
+                        while not stopped and textGui.Parent do
+                            nextTargetIndex = nextTargetIndex + 1
+                            local target = targets[nextTargetIndex]
+                            if not target then break end
+                            serverScanProgress.current = "checking " .. target.Name
+                            local cached = serverTotals[target.UserId]
+                            local cachedTtl = cached and cached.status == "ok"
+                                and SERVER_TOTAL_TTL or 8
+                            if cached and os.clock() - cached.at < cachedTtl then
+                                updated[target.UserId] = cached
+                                serverScanProgress.done = serverScanProgress.done + 1
+                                if cached.status == "ok" then
+                                    serverScanProgress.ok = serverScanProgress.ok + 1
                                 else
-                                    parseError = "name arg: " .. tostring(parseError)
-                                        .. " | userId arg: " .. tostring(idParseError)
+                                    serverScanProgress.failed = serverScanProgress.failed + 1
                                 end
                             else
-                                parseError = "name arg: " .. tostring(parseError)
-                                    .. " | userId arg: " .. tostring(idError)
+                                local requestOk, payload, requestError =
+                                    invokeProfileInventory(remote, target, target.Name)
+                                local total, parseError
+                                if requestOk then
+                                    total, parseError = calculateForeignTotal(payload)
+                                else
+                                    parseError = requestError
+                                end
+                                if not total then
+                                    local idOk, idPayload, idError =
+                                        invokeProfileInventory(remote, target, target.UserId)
+                                    if idOk then
+                                        local idTotal, idParseError = calculateForeignTotal(idPayload)
+                                        if idTotal then
+                                            total, payload = idTotal, idPayload
+                                            requestOk, parseError = true, nil
+                                        else
+                                            parseError = "name arg: " .. tostring(parseError)
+                                                .. " | userId arg: " .. tostring(idParseError)
+                                        end
+                                    else
+                                        parseError = "name arg: " .. tostring(parseError)
+                                            .. " | userId arg: " .. tostring(idError)
+                                    end
+                                end
+                                if total then
+                                    total.at = os.clock()
+                                    total.name = target.Name
+                                    total.status = "ok"
+                                    updated[target.UserId] = total
+                                else
+                                    updated[target.UserId] = {
+                                        at = os.clock(), name = target.Name,
+                                        status = requestOk and "parse-error" or "request-error",
+                                        error = tostring(parseError or requestError):sub(1, 220)
+                                    }
+                                end
+                                serverTotals[target.UserId] = updated[target.UserId]
+                                serverScanProgress.done = serverScanProgress.done + 1
+                                if updated[target.UserId].status == "ok" then
+                                    serverScanProgress.ok = serverScanProgress.ok + 1
+                                else
+                                    serverScanProgress.failed = serverScanProgress.failed + 1
+                                end
+                                task.wait(SERVER_TOTAL_REMOTE_GAP)
                             end
                         end
-                        if total then
-                            total.at = os.clock()
-                            total.name = target.Name
-                            total.status = "ok"
-                            updated[target.UserId] = total
-                        else
-                            updated[target.UserId] = {
-                                at = os.clock(), name = target.Name,
-                                status = requestOk and "parse-error" or "request-error",
-                                error = tostring(requestOk and parseError or requestError):sub(1, 220)
-                            }
-                        end
-                        serverTotals[target.UserId] = updated[target.UserId]
-                        serverScanProgress.done = serverScanProgress.done + 1
-                        if updated[target.UserId] and updated[target.UserId].status == "ok" then
-                            serverScanProgress.ok = serverScanProgress.ok + 1
-                        else
-                            serverScanProgress.failed = serverScanProgress.failed + 1
-                        end
-                        task.wait(SERVER_TOTAL_REMOTE_GAP)
+                    end)
+                    if not workerOk then
+                        serverScanProgress.failed = serverScanProgress.failed + 1
+                        serverScanProgress.current = "worker error: " .. tostring(workerError):sub(1, 90)
                     end
-                end
+                    workersDone = workersDone + 1
+                end)
+            end
+            while workersDone < workerCount and not stopped and textGui.Parent do
+                task.wait(0.1)
             end
             for userId, cached in pairs(serverTotals) do
                 local stillHere = false
