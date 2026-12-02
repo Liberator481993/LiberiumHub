@@ -3985,7 +3985,10 @@ local function ownedQuantity(value)
     end
     if type(value) == "boolean" then return value and 1 or 0 end
     if type(value) == "table" then
-        for _, field in ipairs({"Amount", "Quantity", "Count", "Owned", "Value"}) do
+        for _, field in ipairs({
+            "Amount", "amount", "Quantity", "quantity", "Count", "count",
+            "Owned", "owned", "Value", "value", "Qty", "qty"
+        }) do
             local n = tonumber(value[field])
             if n and n > 0 and n < math.huge then return math.max(1, math.floor(n)) end
         end
@@ -4012,7 +4015,9 @@ local function sumForeignCollection(collectionName, collection, totalState)
             -- Array form: {"ItemDatabaseKey", ...}
             itemKey, quantity = raw, 1
         elseif type(key) == "number" and type(raw) == "table" then
-            itemKey = raw.ItemID or raw.ItemId or raw.Id or raw.Key or raw.Name
+            itemKey = raw.ItemID or raw.ItemId or raw.itemId or raw.itemID
+                or raw.Id or raw.id or raw.Key or raw.key or raw.Name or raw.name
+                or raw.ItemName or raw.itemName or raw.Item
             quantity = ownedQuantity(raw)
         else
             itemKey, quantity = tostring(key), ownedQuantity(raw)
@@ -4038,9 +4043,22 @@ end
 
 local function calculateForeignTotal(payload)
     if type(payload) ~= "table" then return nil, "inventory response is not a table" end
-    local data = type(payload.Data) == "table" and payload.Data or payload
+    -- Some response variants expose Data for unrelated profile metadata while
+    -- keeping Weapons/Pets at the payload root. Use Data only when it actually
+    -- contains an inventory collection.
+    local nested = type(payload.Data) == "table" and payload.Data or nil
+    local data = nested and (type(nested.Weapons) == "table" or type(nested.Pets) == "table")
+        and nested or payload
     if type(data.Weapons) ~= "table" and type(data.Pets) ~= "table" then
-        return nil, "response has no Weapons/Pets collections"
+        return nil, "response has no Weapons/Pets collections (root="
+            .. table.concat((function()
+                local keys = {}
+                for key in pairs(payload) do
+                    if #keys < 12 then table.insert(keys, tostring(key)) end
+                end
+                table.sort(keys)
+                return keys
+            end)(), ",") .. ")"
     end
     local result = {total = 0, known = 0, items = 0, tier = 0, unknown = 0, missingOwned = 0}
     sumForeignCollection("Weapons", data.Weapons, result)
