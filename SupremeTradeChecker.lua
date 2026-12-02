@@ -4315,10 +4315,31 @@ end
 
 local function sumForeignCollection(collectionName, collection, totalState)
     if type(collection) ~= "table" then return end
-    local owned = collection.Owned
+    local owned = collection.Owned or collection.owned
+        or collection.Items or collection.items
+        or collection.Inventory or collection.inventory
     if type(owned) ~= "table" then
-        totalState.missingOwned = totalState.missingOwned + 1
-        return
+        -- Some profile payloads return the owned dictionary directly.
+        -- Ignore common metadata fields so equipped/name data is not counted.
+        local direct = {}
+        local ignored = {
+            Equipped = true, EquippedItem = true, EquippedItems = true,
+            EquippedKnife = true, EquippedGun = true, EquippedPet = true,
+            Name = true, DisplayName = true, Rarity = true, Data = true
+        }
+        for key, value in pairs(collection) do
+            if not ignored[tostring(key)] and (type(value) == "number"
+                or type(value) == "string" or type(value) == "boolean"
+                or type(value) == "table") then
+                direct[key] = value
+            end
+        end
+        if next(direct) then
+            owned = direct
+        else
+            totalState.missingOwned = totalState.missingOwned + 1
+            return
+        end
     end
     for key, raw in pairs(owned) do
         local itemKey, quantity
@@ -4357,9 +4378,16 @@ local function calculateForeignTotal(payload)
     -- Some response variants expose Data for unrelated profile metadata while
     -- keeping Weapons/Pets at the payload root. Use Data only when it actually
     -- contains an inventory collection.
-    local nested = type(payload.Data) == "table" and payload.Data or nil
-    local data = nested and (type(nested.Weapons) == "table" or type(nested.Pets) == "table")
-        and nested or payload
+    local data = payload
+    -- Accept known wrapper shapes used by profile remotes across mobile builds.
+    for _ = 1, 4 do
+        if type(data) ~= "table" then break end
+        if type(data.Weapons) == "table" or type(data.Pets) == "table" then break end
+        local nested = data.Data or data.Inventory or data.InventoryData
+            or data.Profile or data.PlayerData or data[1]
+        if type(nested) ~= "table" or nested == data then break end
+        data = nested
+    end
     if type(data.Weapons) ~= "table" and type(data.Pets) ~= "table" then
         return nil, "response has no Weapons/Pets collections (root="
             .. table.concat((function()
@@ -4467,22 +4495,26 @@ local function refreshServerPlayerTotals()
                         local total, parseError
                         if requestOk then
                             total, parseError = calculateForeignTotal(payload)
-                            if not total then
-                                local idOk, idPayload, idError =
-                                    invokeProfileInventory(remote, target, target.UserId)
-                                if idOk then
-                                    local idTotal, idParseError = calculateForeignTotal(idPayload)
-                                    if idTotal then
-                                        total, payload = idTotal, idPayload
-                                        parseError = nil
-                                    else
-                                        parseError = "name arg: " .. tostring(parseError)
-                                            .. " | userId arg: " .. tostring(idParseError)
-                                    end
+                        else
+                            parseError = requestError
+                        end
+                        -- Retry with UserId when the username form errors, times
+                        -- out, or returns a wrapper the parser cannot recognize.
+                        if not total then
+                            local idOk, idPayload, idError =
+                                invokeProfileInventory(remote, target, target.UserId)
+                            if idOk then
+                                local idTotal, idParseError = calculateForeignTotal(idPayload)
+                                if idTotal then
+                                    total, payload = idTotal, idPayload
+                                    requestOk, parseError = true, nil
                                 else
                                     parseError = "name arg: " .. tostring(parseError)
-                                        .. " | userId arg: " .. tostring(idError)
+                                        .. " | userId arg: " .. tostring(idParseError)
                                 end
+                            else
+                                parseError = "name arg: " .. tostring(parseError)
+                                    .. " | userId arg: " .. tostring(idError)
                             end
                         end
                         if total then
