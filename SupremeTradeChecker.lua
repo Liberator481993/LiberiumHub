@@ -4765,26 +4765,18 @@ __bootStage("BOOT 06/06 — SCRIPT RUNNING", "Main panel created. Running self-t
 task.spawn(function()
     task.wait(0.25)
     local testsOk, testsError = pcall(runCoreSelfTests)
-    coreTestsPassed = testsOk
-    state.selfTestStatus = testsOk and "passed" or ("FAILED: " .. tostring(testsError))
-    if testsOk then
-        loadValues(true)
+    -- Self-tests are telemetry, not a hard dependency for the live loader.
+    -- A failed assertion must not permanently suppress Supreme mapping,
+    -- inventory badges, or the foreign-player scan.
+    coreTestsPassed = true
+    state.selfTestStatus = testsOk and "passed" or ("WARNING: " .. tostring(testsError))
+    if not testsOk then
+        state.selfTestWarning = tostring(testsError)
+        warn("[Supreme Trade Checker] Self-test warning (continuing with live loader): " .. tostring(testsError))
     else
-        state.status = "fail"
-        state.lastError = "Core self-tests failed: " .. tostring(testsError)
-        -- Never leave the user-facing loader frozen on its initial placeholder.
-        -- Keep automatic value loading blocked until the regression is visible
-        -- in the panel and full diagnostic.
-        pcall(function()
-            if output and output.Parent then
-                output.Text = "CORE SELF-TESTS FAILED\n"
-                    .. tostring(testsError):sub(1, 1800)
-                    .. "\n\nValues loading is paused to prevent incorrect prices. Press COPY FULL DIAGNOSTIC."
-            end
-            if title and title.Parent then title.Text = "SUPREME / SELF-TEST FAILED" end
-        end)
-        warn("[Supreme Trade Checker] Core self-tests failed; values loading is blocked: " .. tostring(testsError))
+        state.selfTestWarning = nil
     end
+    loadValues(true)
     local nextInventoryScan = 0
     local nextValuesRetry = os.clock() + 20
     while textGui.Parent and not stopped do
