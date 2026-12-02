@@ -4031,6 +4031,8 @@ local function openDiagnosticPages(report, clipboardCopied, fileSaved)
         local first = (index - 1) * pageSize + 1
         return report:sub(first, math.min(#report, first + pageSize - 1))
     end
+    -- Forward-declare these controls: refreshPage closes over the locals.
+    local prev, next
     local function refreshPage()
         textBox.Text = getPageText(pageIndex)
         status.Text = "Page " .. tostring(pageIndex) .. "/" .. tostring(pageCount)
@@ -4048,7 +4050,7 @@ local function openDiagnosticPages(report, clipboardCopied, fileSaved)
     controls.Size = UDim2.new(1, -16, 0, 35)
     controls.Parent = frame
 
-    local prev = Instance.new("TextButton")
+    prev = Instance.new("TextButton")
     prev.Position = UDim2.new(0, 0, 0, 0)
     prev.Size = UDim2.fromOffset(42, 32)
     prev.Text = "‹"
@@ -4072,7 +4074,7 @@ local function openDiagnosticPages(report, clipboardCopied, fileSaved)
     copyPage.TextSize = 10
     copyPage.Parent = controls
 
-    local next = Instance.new("TextButton")
+    next = Instance.new("TextButton")
     next.AnchorPoint = Vector2.new(1, 0)
     next.Position = UDim2.new(1, 0, 0, 0)
     next.Size = UDim2.fromOffset(42, 32)
@@ -4591,6 +4593,17 @@ task.spawn(function()
     else
         state.status = "fail"
         state.lastError = "Core self-tests failed: " .. tostring(testsError)
+        -- Never leave the user-facing loader frozen on its initial placeholder.
+        -- Keep automatic value loading blocked until the regression is visible
+        -- in the panel and full diagnostic.
+        pcall(function()
+            if output and output.Parent then
+                output.Text = "CORE SELF-TESTS FAILED\n"
+                    .. tostring(testsError):sub(1, 1800)
+                    .. "\n\nValues loading is paused to prevent incorrect prices. Press COPY FULL DIAGNOSTIC."
+            end
+            if title and title.Parent then title.Text = "SUPREME / SELF-TEST FAILED" end
+        end)
         warn("[Supreme Trade Checker] Core self-tests failed; values loading is blocked: " .. tostring(testsError))
     end
     local nextInventoryScan = 0
