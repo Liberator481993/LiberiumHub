@@ -4129,9 +4129,13 @@ local function refreshServerPlayerTotals()
                             task.wait(0.1)
                         end
                         local requestOk = requestState.done and requestState.ok
-                        local payload = requestState.done and requestState.payload
-                            or ("GetFullInventory timeout after "
-                                .. tostring(SERVER_TOTAL_REQUEST_TIMEOUT) .. "s")
+                        local payload
+                        if requestState.done then
+                            payload = requestState.payload
+                        else
+                            payload = "GetFullInventory timeout after "
+                                .. tostring(SERVER_TOTAL_REQUEST_TIMEOUT) .. "s"
+                        end
                         if requestOk then
                             local total, parseError = calculateForeignTotal(payload)
                             if total then
