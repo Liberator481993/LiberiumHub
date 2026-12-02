@@ -1134,7 +1134,7 @@ local function loadValues(force)
                         if fetched[index] ~= nil then done = done + 1 end
                     end
                     showLoadProgress("Downloading Supreme pages: " .. tostring(done)
-                        .. "/" .. tostring(#CATEGORIES) .. "\\nWaiting for HTTP responses...")
+                        .. "/" .. tostring(#CATEGORIES) .. "\nWaiting for HTTP responses...")
                     lastProgressAt = os.clock()
                 end
                 if os.clock() >= fetchDeadline then
@@ -1192,7 +1192,7 @@ local function loadValues(force)
             state.categoryCardCounts = categoryCardCounts
 
             showLoadProgress("Parsing pages: " .. tostring(pageCount) .. "/"
-                .. tostring(#CATEGORIES) .. "\\nBuilding item data...")
+                .. tostring(#CATEGORIES) .. "\nBuilding item data...")
             local cacheUsed = false
             local cacheTimestamp = nil
             if #failed > 0 or pageCount ~= #CATEGORIES then
@@ -1224,7 +1224,7 @@ local function loadValues(force)
                 end
             end
 
-            showLoadProgress("Loading MM2 database...\\nBuilding Supreme item mapping...")
+            showLoadProgress("Loading MM2 database...\nBuilding Supreme item mapping...")
             local database, dbSource = loadGameDatabase()
             if not database then error(dbSource) end
             local mapping, mapError = buildMapping(entries, database)
@@ -1256,9 +1256,9 @@ local function loadValues(force)
             state.lastError = tostring(err)
             pcall(function()
                 if output and output.Parent then
-                    output.Text = "SUPREME VALUES LOAD FAILED\\n"
+                    output.Text = "SUPREME VALUES LOAD FAILED\n"
                         .. tostring(err):sub(1, 1800)
-                        .. "\\n\\nPress COPY FULL DIAGNOSTIC and send the report."
+                        .. "\n\nPress COPY FULL DIAGNOSTIC and send the report."
                 end
                 if title and title.Parent then title.Text = "SUPREME / LOAD FAILED" end
             end)
