@@ -3971,6 +3971,7 @@ local serverTotalsBusy = false
 local serverTotalsLastCycle = 0
 local serverTotalsStatus = "waiting for Supreme mapping"
 local serverScanProgress = {total = 0, done = 0, ok = 0, failed = 0, current = "waiting for Supreme mapping"}
+local nextServerTotalsRefresh = 0
 local SERVER_TOTAL_TTL = 150
 local SERVER_TOTAL_REMOTE_GAP = 1.15
 local SERVER_TOTAL_REQUEST_TIMEOUT = 10
@@ -4081,6 +4082,8 @@ local function refreshServerPlayerTotals()
     -- A valid mapping remains usable while a background Supreme refresh is running.
     -- Do not freeze server totals just because state.status temporarily becomes "loading".
     if serverTotalsBusy or not state.mapped then return end
+    -- Temporary retry guard while the asynchronous scan is in progress.
+    nextServerTotalsRefresh = os.clock() + SERVER_TOTAL_REQUEST_TIMEOUT + 3
     serverScanProgress.total = math.max(0, #Players:GetPlayers() - 1)
     serverScanProgress.done = 0
     serverScanProgress.ok = 0
@@ -4090,6 +4093,7 @@ local function refreshServerPlayerTotals()
         serverTotalsStatus = "official profile remote unavailable"
         serverScanProgress.failed = serverScanProgress.total
         serverScanProgress.current = serverTotalsStatus
+        nextServerTotalsRefresh = os.clock() + 15
         return
     end
     serverTotalsBusy = true
@@ -4104,7 +4108,9 @@ local function refreshServerPlayerTotals()
                 if target ~= player and target.Parent == Players then
                     serverScanProgress.current = "checking " .. target.Name
                     local cached = serverTotals[target.UserId]
-                    if cached and os.clock() - cached.at < SERVER_TOTAL_TTL then
+                    local cachedTtl = cached and cached.status == "ok"
+                        and SERVER_TOTAL_TTL or 8
+                    if cached and os.clock() - cached.at < cachedTtl then
                         updated[target.UserId] = cached
                         serverScanProgress.done = serverScanProgress.done + 1
                         if cached.status == "ok" then serverScanProgress.ok = serverScanProgress.ok + 1
@@ -4189,10 +4195,13 @@ local function refreshServerPlayerTotals()
             serverTotalsStatus = "server totals: " .. tostring(successCount)
                 .. " ready / " .. tostring(failedCount) .. " pending or failed"
             serverTotalsLastCycle = os.clock()
+            nextServerTotalsRefresh = os.clock()
+                + (failedCount > 0 and 20 or SERVER_TOTAL_TTL)
         end)
         if not ok then
             serverTotalsStatus = "scan error: " .. tostring(err):sub(1, 140)
             serverScanProgress.current = "ERROR: " .. tostring(err):sub(1, 100)
+            nextServerTotalsRefresh = os.clock() + 20
         end
         serverTotalsBusy = false
     end)
@@ -4305,8 +4314,6 @@ local function updateServerPlayerLabels()
 end
 
 local nextServerLabelRefresh = 0
-local nextServerTotalsRefresh = 0
-
 local lastDiagnosticRefresh = 0
 local function updateUi()
     local scan = serverScanProgress
@@ -4422,8 +4429,7 @@ task.spawn(function()
             state.inventoryScanError = scanOk and "none" or tostring(scanError):sub(1, 1800)
             nextInventoryScan = os.clock() + 1.25
         end
-        if state.mapped and os.clock() >= nextServerTotalsRefresh then
-            nextServerTotalsRefresh = os.clock() + SERVER_TOTAL_TTL
+        if state.mapped and not serverTotalsBusy and os.clock() >= nextServerTotalsRefresh then
             refreshServerPlayerTotals()
         end
         if os.clock() >= nextServerLabelRefresh then
