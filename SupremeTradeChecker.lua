@@ -262,6 +262,25 @@ local function tileImageId(tile)
     return isImage and assetId(icon.Image) or nil
 end
 
+-- Arceus X and several Android executors expose APIs in getgenv()
+-- without mirroring every function into the script's ordinary global table.
+local function executorGlobal(name)
+    local value
+    pcall(function()
+        if type(getgenv) == "function" then
+            local env = getgenv()
+            if type(env) == "table" then value = env[name] end
+        end
+    end)
+    if value == nil then
+        pcall(function() value = _G[name] end)
+    end
+    if value == nil then
+        pcall(function() value = getfenv and getfenv(0)[name] end)
+    end
+    return value
+end
+
 local function fetchPage(url)
     local errors = {}
     local attempted = {}
@@ -296,17 +315,19 @@ local function fetchPage(url)
         return nil
     end
 
-    local body, method = attempt(request, "request")
+    local body, method = attempt(executorGlobal("request"), "request")
     if body then return body, method end
 
-    body, method = attempt(http_request, "http_request")
+    body, method = attempt(executorGlobal("http_request"), "http_request")
     if body then return body, method end
 
-    local synRequest = type(syn) == "table" and syn.request or nil
+    local synApi = executorGlobal("syn")
+    local synRequest = type(synApi) == "table" and synApi.request or nil
     body, method = attempt(synRequest, "syn.request")
     if body then return body, method end
 
-    local httpRequest = type(http) == "table" and http.request or nil
+    local httpApi = executorGlobal("http")
+    local httpRequest = type(httpApi) == "table" and httpApi.request or nil
     body, method = attempt(httpRequest, "http.request")
     if body then return body, method end
 
@@ -446,12 +467,14 @@ local VALUES_CACHE_FILE = "SupremeTradeChecker_values.json"
 local VALUES_CACHE_TTL = 604800
 
 local function readValuesCache()
-    if type(readfile) ~= "function" then return nil end
-    if type(isfile) == "function" then
-        local ok, exists = pcall(isfile, VALUES_CACHE_FILE)
+    local read = executorGlobal("readfile")
+    local existsFn = executorGlobal("isfile")
+    if type(read) ~= "function" then return nil end
+    if type(existsFn) == "function" then
+        local ok, exists = pcall(existsFn, VALUES_CACHE_FILE)
         if not ok or not exists then return nil end
     end
-    local ok, raw = pcall(readfile, VALUES_CACHE_FILE)
+    local ok, raw = pcall(read, VALUES_CACHE_FILE)
     if not ok or type(raw) ~= "string" or raw == "" then return nil end
     local decodedOk, decoded = pcall(function()
         return HttpService:JSONDecode(raw)
@@ -477,14 +500,15 @@ local function readValuesCache()
 end
 
 local function writeValuesCache(entries)
-    if type(writefile) ~= "function" or type(entries) ~= "table" or #entries < 300 then
+    local write = executorGlobal("writefile")
+    if type(write) ~= "function" or type(entries) ~= "table" or #entries < 300 then
         return false
     end
     local ok, encoded = pcall(function()
         return HttpService:JSONEncode({v = 1, t = os.time(), items = entries})
     end)
     if not ok or type(encoded) ~= "string" then return false end
-    local saved, result = pcall(writefile, VALUES_CACHE_FILE, encoded)
+    local saved, result = pcall(write, VALUES_CACHE_FILE, encoded)
     return saved and result ~= false
 end
 
@@ -3336,20 +3360,16 @@ hopButton.MouseButton1Up:Connect(function()
 end)
 
 local function copyText(text)
-    local methods = {
-        {"setclipboard", setclipboard},
-        {"toclipboard", toclipboard},
-        {"setrbxclipboard", setrbxclipboard}
-    }
-    for _, entry in ipairs(methods) do
-        local method = entry[2]
+    for _, name in ipairs({"setclipboard", "toclipboard", "setrbxclipboard"}) do
+        local method = executorGlobal(name)
         if type(method) == "function" then
             local ok, result = pcall(method, text)
             if ok and result ~= false then return true end
         end
     end
-    if type(Clipboard) == "table" and type(Clipboard.set) == "function" then
-        local ok, result = pcall(Clipboard.set, text)
+    local clipboardApi = executorGlobal("Clipboard")
+    if type(clipboardApi) == "table" and type(clipboardApi.set) == "function" then
+        local ok, result = pcall(clipboardApi.set, text)
         if ok and result ~= false then return true end
     end
     return false
@@ -3906,8 +3926,9 @@ exportButton.Activated:Connect(function()
     local filename = "SupremeTradeChecker_numeric_values.json"
     local saved = false
     local saveError = "writefile unavailable"
-    if type(writefile) == "function" then
-        local ok, resultWrite = pcall(writefile, filename, encoded)
+    local exportWrite = executorGlobal("writefile")
+    if type(exportWrite) == "function" then
+        local ok, resultWrite = pcall(exportWrite, filename, encoded)
         saved = ok and resultWrite ~= false
         if not saved then saveError = tostring(resultWrite) end
     end
@@ -4108,8 +4129,9 @@ copyButton.Activated:Connect(function()
     local report = safeBuildDiagnostic()
     local clipboardCopied = copyText(report)
     local fileSaved = false
-    if type(writefile) == "function" then
-        local ok, result = pcall(writefile, "SupremeTradeChecker_diagnostic.txt", report)
+    local diagnosticWrite = executorGlobal("writefile")
+    if type(diagnosticWrite) == "function" then
+        local ok, result = pcall(diagnosticWrite, "SupremeTradeChecker_diagnostic.txt", report)
         fileSaved = ok and result ~= false
     end
     openDiagnosticPages(report, clipboardCopied, fileSaved)
@@ -4161,8 +4183,8 @@ local serverTotalsLastCycle = 0
 local serverTotalsStatus = "waiting for Supreme mapping"
 local serverScanProgress = {total = 0, done = 0, ok = 0, failed = 0, current = "waiting for Supreme mapping"}
 local nextServerTotalsRefresh = 0
-local SERVER_TOTAL_TTL = 150
-local SERVER_TOTAL_REMOTE_GAP = 1.15
+local SERVER_TOTAL_TTL = 12
+local SERVER_TOTAL_REMOTE_GAP = 0.45
 local SERVER_TOTAL_REQUEST_TIMEOUT = 10
 local SERVER_TOTAL_LABEL = "__SupremePlayerTotal"
 
