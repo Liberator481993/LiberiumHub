@@ -3088,8 +3088,8 @@ toggleCorner.Parent = toggle
 
 output = Instance.new("TextBox")
 output.Name = "DiagnosticText"
-output.Size = UDim2.new(1, -20, 1, -204)
-output.Position = UDim2.fromOffset(10, 78)
+output.Size = UDim2.new(1, -20, 1, -216)
+output.Position = UDim2.fromOffset(10, 90)
 output.BackgroundColor3 = Color3.fromRGB(15, 16, 20)
 output.BackgroundTransparency = 0.04
 output.BorderSizePixel = 0
@@ -3822,7 +3822,9 @@ local function buildDiagnostic()
                             .. ", tier=" .. tostring(entry.tier) .. ")")
                     else
                         table.insert(rows, target.Name .. "="
-                            .. (entry and tostring(entry.status) or "pending"))
+                            .. (entry and tostring(entry.status)
+                                .. (entry.error and (":" .. tostring(entry.error):sub(1, 150)) or "")
+                                or "pending"))
                     end
                 end
             end
@@ -4061,17 +4063,19 @@ local function refreshServerPlayerTotals()
     -- A valid mapping remains usable while a background Supreme refresh is running.
     -- Do not freeze server totals just because state.status temporarily becomes "loading".
     if serverTotalsBusy or not state.mapped then return end
-    local remote = getProfileInventoryRemote()
-    if not remote then
-        serverTotalsStatus = "official profile remote unavailable"
-        return
-    end
-    serverTotalsBusy = true
-    serverTotalsStatus = "scanning server players..."
     serverScanProgress.total = math.max(0, #Players:GetPlayers() - 1)
     serverScanProgress.done = 0
     serverScanProgress.ok = 0
     serverScanProgress.failed = 0
+    local remote = getProfileInventoryRemote()
+    if not remote then
+        serverTotalsStatus = "official profile remote unavailable"
+        serverScanProgress.failed = serverScanProgress.total
+        serverScanProgress.current = serverTotalsStatus
+        return
+    end
+    serverTotalsBusy = true
+    serverTotalsStatus = "scanning server players..."
     serverScanProgress.current = "starting scan"
     task.spawn(function()
         local ok, err = pcall(function()
@@ -4173,8 +4177,8 @@ local function refreshServerPlayerTotals()
 end
 
 local function playerRowTotalText(entry)
-    if not entry then return "SUPREME • ..." end
-    if entry.status ~= "ok" then return "SUPREME • ?" end
+    if not entry then return "SUPREME • PENDING" end
+    if entry.status ~= "ok" then return "SUPREME • ERR" end
     local text = "Σ " .. formatValue(entry.total)
     if entry.unknown > 0 or entry.tier > 0 then
         text = text .. " *"
@@ -4292,7 +4296,7 @@ local function updateUi()
             .. "  •  " .. tostring(scan.current)
     elseif not state.mapped then
         serverLine = "SERVER  •  waiting for mapping: " .. tostring(state.loadProgress or state.status)
-    elseif scan.total == 0 then
+    elseif #Players:GetPlayers() <= 1 then
         serverLine = "SERVER  •  no other players in this server"
     elseif scan.current == "cycle complete" then
         serverLine = "SERVER  •  " .. tostring(scan.ok) .. "/" .. tostring(scan.total)
