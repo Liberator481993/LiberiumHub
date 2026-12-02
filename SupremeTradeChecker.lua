@@ -3070,14 +3070,15 @@ local function httpGetJson(url)
     error("Roblox server API unavailable: " .. table.concat(errors, " | "):sub(1, 420))
 end
 
+local HOP_MIN_PLAYERS = 10
+
 local function findHopServer()
-    -- Keep mobile search bounded: try one page in each sort direction at most.
+    -- Search both ends of the public-server list. We want a reasonably
+    -- populated but still quiet server, never a nearly-full one by default.
     local candidates = {}
     local seen = {}
-    -- Prefer busy public servers first. One page per direction keeps
-    -- the Android request count bounded; Desc gives the most populated list.
-    for _, sortOrder in ipairs({"Desc", "Asc"}) do
-        hopStatus = "Checking public servers (" .. sortOrder .. ")..."
+    for _, sortOrder in ipairs({"Asc", "Desc"}) do
+        hopStatus = "Searching servers with at least " .. tostring(HOP_MIN_PLAYERS) .. " players (" .. sortOrder .. ")..."
         local url = "https://games.roblox.com/v1/games/" .. tostring(game.PlaceId)
             .. "/servers/Public?sortOrder=" .. sortOrder
             .. "&limit=100&excludeFullGames=true"
@@ -3088,21 +3089,22 @@ local function findHopServer()
             local maximum = type(server) == "table" and tonumber(server.maxPlayers) or nil
             if serverId ~= "" and serverId ~= tostring(game.JobId)
                 and not seen[serverId] and playing and maximum
-                and playing >= 0 and maximum > 0 and playing < maximum then
+                and playing >= HOP_MIN_PLAYERS and maximum > 0 and playing < maximum then
                 seen[serverId] = true
                 table.insert(candidates, {id = serverId, playing = playing, maxPlayers = maximum})
             end
         end
-        if #candidates > 0 then break end
     end
-    if #candidates == 0 then error("Roblox returned no other public servers with free slots") end
+    if #candidates == 0 then
+        error("No available public servers with at least " .. tostring(HOP_MIN_PLAYERS) .. " players")
+    end
+    -- Prefer the least-loaded qualifying servers; randomize among the 12 quietest.
     table.sort(candidates, function(x, y)
         local xLoad = x.playing / x.maxPlayers
         local yLoad = y.playing / y.maxPlayers
-        if xLoad == yLoad then return x.playing > y.playing end
-        return xLoad > yLoad
+        if xLoad == yLoad then return x.playing < y.playing end
+        return xLoad < yLoad
     end)
-    -- Randomize only among the 12 busiest available servers.
     local shortlistSize = math.min(12, #candidates)
     return candidates[Random.new():NextInteger(1, shortlistSize)]
 end
