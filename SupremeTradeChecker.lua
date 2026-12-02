@@ -3973,7 +3973,7 @@ local function openDiagnosticPages(report, clipboardCopied, fileSaved)
     local previous = playerGui:FindFirstChild("SupremeDiagnosticCopyFallback")
     if previous then pcall(function() previous:Destroy() end) end
 
-    local pageSize = 2400
+    local pageSize = 900
     local pageCount = math.max(1, math.ceil(#report / pageSize))
     local pageIndex = 1
     local gui = Instance.new("ScreenGui")
@@ -4286,7 +4286,40 @@ local function getProfileInventoryRemote()
     local extras = remotes and remotes:FindFirstChild("Extras")
     local remote = extras and extras:FindFirstChild("GetFullInventory")
     if remote and remote:IsA("RemoteFunction") then return remote end
+    -- Mobile builds occasionally move the same RemoteFunction one folder
+    -- deeper. Search by its exact replicated name; never invoke other remotes.
+    local ok, descendants = pcall(function() return ReplicatedStorage:GetDescendants() end)
+    if ok then
+        for _, node in ipairs(descendants) do
+            if node.Name == "GetFullInventory" and node:IsA("RemoteFunction") then
+                return node
+            end
+        end
+    end
     return nil
+end
+
+local function invokeProfileInventory(remote, target, argument)
+    local resultState = {done = false, ok = false, payload = nil}
+    task.spawn(function()
+        local callOk, result = pcall(function()
+            return remote:InvokeServer(argument)
+        end)
+        resultState.ok = callOk
+        resultState.payload = result
+        resultState.done = true
+    end)
+    local started = os.clock()
+    while not resultState.done and os.clock() - started < SERVER_TOTAL_REQUEST_TIMEOUT do
+        task.wait(0.1)
+    end
+    if not resultState.done then
+        return false, nil, "timeout after " .. tostring(SERVER_TOTAL_REQUEST_TIMEOUT) .. "s"
+    end
+    if not resultState.ok then
+        return false, nil, tostring(resultState.payload)
+    end
+    return true, resultState.payload, nil
 end
 
 local function refreshServerPlayerTotals()
@@ -4327,49 +4360,42 @@ local function refreshServerPlayerTotals()
                         if cached.status == "ok" then serverScanProgress.ok = serverScanProgress.ok + 1
                         else serverScanProgress.failed = serverScanProgress.failed + 1 end
                     else
-                        -- InvokeServer can yield indefinitely on a stalled profile request.
-                        -- Isolate it and impose a per-player timeout so one player cannot
-                        -- leave every remaining row stuck on SUPREME • ...
-                        local requestState = {done = false, ok = false, payload = nil}
-                        task.spawn(function()
-                            local callOk, result = pcall(function()
-                                -- Username argument confirmed by the user's Arceus X probe.
-                                return remote:InvokeServer(target.Name)
-                            end)
-                            requestState.ok = callOk
-                            requestState.payload = result
-                            requestState.done = true
-                        end)
-                        local requestStarted = os.clock()
-                        while not requestState.done
-                            and os.clock() - requestStarted < SERVER_TOTAL_REQUEST_TIMEOUT do
-                            task.wait(0.1)
-                        end
-                        local requestOk = requestState.done and requestState.ok
-                        local payload
-                        if requestState.done then
-                            payload = requestState.payload
-                        else
-                            payload = "GetFullInventory timeout after "
-                                .. tostring(SERVER_TOTAL_REQUEST_TIMEOUT) .. "s"
-                        end
+                        -- InvokeServer is isolated and bounded. The known mobile
+                        -- contract is username-first; if it returns a non-inventory
+                        -- shape, retry once with UserId rather than caching PENDING.
+                        local requestOk, payload, requestError =
+                            invokeProfileInventory(remote, target, target.Name)
+                        local total, parseError
                         if requestOk then
-                            local total, parseError = calculateForeignTotal(payload)
-                            if total then
-                                total.at = os.clock()
-                                total.name = target.Name
-                                total.status = "ok"
-                                updated[target.UserId] = total
-                            else
-                                updated[target.UserId] = {
-                                    at = os.clock(), name = target.Name,
-                                    status = "parse-error", error = parseError
-                                }
+                            total, parseError = calculateForeignTotal(payload)
+                            if not total then
+                                local idOk, idPayload, idError =
+                                    invokeProfileInventory(remote, target, target.UserId)
+                                if idOk then
+                                    local idTotal, idParseError = calculateForeignTotal(idPayload)
+                                    if idTotal then
+                                        total, payload = idTotal, idPayload
+                                        parseError = nil
+                                    else
+                                        parseError = "name arg: " .. tostring(parseError)
+                                            .. " | userId arg: " .. tostring(idParseError)
+                                    end
+                                else
+                                    parseError = "name arg: " .. tostring(parseError)
+                                        .. " | userId arg: " .. tostring(idError)
+                                end
                             end
+                        end
+                        if total then
+                            total.at = os.clock()
+                            total.name = target.Name
+                            total.status = "ok"
+                            updated[target.UserId] = total
                         else
                             updated[target.UserId] = {
                                 at = os.clock(), name = target.Name,
-                                status = "request-error", error = tostring(payload):sub(1, 120)
+                                status = requestOk and "parse-error" or "request-error",
+                                error = tostring(requestOk and parseError or requestError):sub(1, 220)
                             }
                         end
                         serverTotals[target.UserId] = updated[target.UserId]
