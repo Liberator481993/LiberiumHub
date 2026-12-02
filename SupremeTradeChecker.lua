@@ -3927,9 +3927,192 @@ exportButton.Activated:Connect(function()
     end)
 end)
 
+local function safeBuildDiagnostic()
+    local ok, report = pcall(buildDiagnostic)
+    if ok and type(report) == "string" and #report > 100 then
+        return report
+    end
+    return table.concat({
+        "SUPREME TRADE CHECKER — DIAGNOSTIC BUILD FAILED",
+        "Time: " .. os.date("%Y-%m-%d %H:%M:%S"),
+        "Diagnostic error: " .. tostring(report),
+        "State status: " .. tostring(state.status),
+        "Load progress: " .. tostring(state.loadProgress),
+        "Last error: " .. tostring(state.lastError),
+        "Self tests: " .. tostring(state.selfTestStatus),
+        "Inventory status: " .. tostring(state.inventoryScanStatus),
+        "Inventory error: " .. tostring(state.inventoryScanError),
+        "Inventory module: " .. tostring(state.inventoryModuleStatus),
+        "Server status: " .. tostring(serverTotalsStatus),
+        "Server current: " .. tostring(serverScanProgress.current)
+    }, "\n")
+end
+
+local function openDiagnosticPages(report, clipboardCopied, fileSaved)
+    local previous = playerGui:FindFirstChild("SupremeDiagnosticCopyFallback")
+    if previous then pcall(function() previous:Destroy() end) end
+
+    local pageSize = 2400
+    local pageCount = math.max(1, math.ceil(#report / pageSize))
+    local pageIndex = 1
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "SupremeDiagnosticCopyFallback"
+    gui.ResetOnSpawn = false
+    gui.IgnoreGuiInset = true
+    gui.DisplayOrder = 100000
+    gui.Parent = playerGui
+
+    local frame = Instance.new("Frame")
+    frame.AnchorPoint = Vector2.new(0.5, 0.5)
+    frame.Position = UDim2.fromScale(0.5, 0.5)
+    frame.Size = UDim2.new(0.96, 0, 0.84, 0)
+    frame.BackgroundColor3 = Color3.fromRGB(17, 20, 27)
+    frame.BorderSizePixel = 0
+    frame.Parent = gui
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 12)
+    corner.Parent = frame
+
+    local heading = Instance.new("TextLabel")
+    heading.BackgroundTransparency = 1
+    heading.Position = UDim2.fromOffset(10, 5)
+    heading.Size = UDim2.new(1, -56, 0, 25)
+    heading.Font = Enum.Font.GothamBold
+    heading.TextSize = 12
+    heading.TextXAlignment = Enum.TextXAlignment.Left
+    heading.TextColor3 = Color3.fromRGB(225, 232, 241)
+    heading.Text = "FULL DIAGNOSTIC • " .. tostring(#report) .. " CHARS"
+    heading.Parent = frame
+
+    local close = Instance.new("TextButton")
+    close.AnchorPoint = Vector2.new(1, 0)
+    close.Position = UDim2.new(1, -7, 0, 5)
+    close.Size = UDim2.fromOffset(32, 27)
+    close.Text = "×"
+    close.TextSize = 18
+    close.Font = Enum.Font.GothamBold
+    close.BackgroundColor3 = Color3.fromRGB(55, 59, 70)
+    close.TextColor3 = Color3.new(1, 1, 1)
+    close.Parent = frame
+    close.Activated:Connect(function() gui:Destroy() end)
+
+    local status = Instance.new("TextLabel")
+    status.BackgroundTransparency = 1
+    status.Position = UDim2.new(0, 10, 0, 32)
+    status.Size = UDim2.new(1, -20, 0, 30)
+    status.Font = Enum.Font.Roboto
+    status.TextSize = 10
+    status.TextWrapped = true
+    status.TextXAlignment = Enum.TextXAlignment.Left
+    status.TextColor3 = Color3.fromRGB(164, 194, 184)
+    status.Text = "Clipboard: " .. (clipboardCopied and "full report copied" or "unavailable")
+        .. " • File: " .. (fileSaved and "saved: SupremeTradeChecker_diagnostic.txt" or "unavailable")
+        .. " • If both unavailable, copy pages below."
+    status.Parent = frame
+
+    local textBox = Instance.new("TextBox")
+    textBox.Name = "DiagnosticPageText"
+    textBox.Position = UDim2.new(0, 8, 0, 67)
+    textBox.Size = UDim2.new(1, -16, 1, -119)
+    textBox.BackgroundColor3 = Color3.fromRGB(7, 9, 13)
+    textBox.BorderSizePixel = 0
+    textBox.ClearTextOnFocus = false
+    textBox.MultiLine = true
+    textBox.TextEditable = true
+    textBox.TextWrapped = true
+    textBox.TextXAlignment = Enum.TextXAlignment.Left
+    textBox.TextYAlignment = Enum.TextYAlignment.Top
+    textBox.Font = Enum.Font.Code
+    textBox.TextSize = 11
+    textBox.TextColor3 = Color3.fromRGB(190, 224, 214)
+    textBox.Parent = frame
+
+    local function getPageText(index)
+        local first = (index - 1) * pageSize + 1
+        return report:sub(first, math.min(#report, first + pageSize - 1))
+    end
+    local function refreshPage()
+        textBox.Text = getPageText(pageIndex)
+        status.Text = "Page " .. tostring(pageIndex) .. "/" .. tostring(pageCount)
+            .. " • Select page, then hold text and choose Copy."
+            .. (fileSaved and " • Full report saved to file." or "")
+        prev.Text = "‹"
+        next.Text = "›"
+        prev.Active = pageIndex > 1
+        next.Active = pageIndex < pageCount
+    end
+
+    local controls = Instance.new("Frame")
+    controls.BackgroundTransparency = 1
+    controls.Position = UDim2.new(0, 8, 1, -43)
+    controls.Size = UDim2.new(1, -16, 0, 35)
+    controls.Parent = frame
+
+    local prev = Instance.new("TextButton")
+    prev.Position = UDim2.new(0, 0, 0, 0)
+    prev.Size = UDim2.fromOffset(42, 32)
+    prev.Text = "‹"
+    prev.Font = Enum.Font.GothamBold
+    prev.TextSize = 20
+    prev.Parent = controls
+
+    local selectPage = Instance.new("TextButton")
+    selectPage.Position = UDim2.new(0, 48, 0, 0)
+    selectPage.Size = UDim2.new(0.43, -8, 0, 32)
+    selectPage.Text = "SELECT PAGE"
+    selectPage.Font = Enum.Font.GothamBold
+    selectPage.TextSize = 10
+    selectPage.Parent = controls
+
+    local copyPage = Instance.new("TextButton")
+    copyPage.Position = UDim2.new(0.43, 46, 0, 0)
+    copyPage.Size = UDim2.new(0.38, -8, 0, 32)
+    copyPage.Text = "COPY PAGE"
+    copyPage.Font = Enum.Font.GothamBold
+    copyPage.TextSize = 10
+    copyPage.Parent = controls
+
+    local next = Instance.new("TextButton")
+    next.AnchorPoint = Vector2.new(1, 0)
+    next.Position = UDim2.new(1, 0, 0, 0)
+    next.Size = UDim2.fromOffset(42, 32)
+    next.Text = "›"
+    next.Font = Enum.Font.GothamBold
+    next.TextSize = 20
+    next.Parent = controls
+
+    prev.Activated:Connect(function()
+        if pageIndex > 1 then pageIndex = pageIndex - 1; refreshPage() end
+    end)
+    next.Activated:Connect(function()
+        if pageIndex < pageCount then pageIndex = pageIndex + 1; refreshPage() end
+    end)
+    selectPage.Activated:Connect(function()
+        pcall(function()
+            textBox:CaptureFocus()
+            textBox.CursorPosition = 1
+            textBox.SelectionStart = utf8.len(textBox.Text) + 1
+        end)
+        selectPage.Text = "SELECTED"
+    end)
+    copyPage.Activated:Connect(function()
+        local ok = copyText(getPageText(pageIndex))
+        copyPage.Text = ok and "COPIED" or "HOLD TEXT TO COPY"
+    end)
+    refreshPage()
+end
+
 copyButton.Activated:Connect(function()
-    local report = buildDiagnostic()
-    copyButton.Text = copyText(report) and "COPIED — SEND THE TEXT" or "CLIPBOARD API UNAVAILABLE"
+    local report = safeBuildDiagnostic()
+    local clipboardCopied = copyText(report)
+    local fileSaved = false
+    if type(writefile) == "function" then
+        local ok, result = pcall(writefile, "SupremeTradeChecker_diagnostic.txt", report)
+        fileSaved = ok and result ~= false
+    end
+    openDiagnosticPages(report, clipboardCopied, fileSaved)
+    copyButton.Text = clipboardCopied and "REPORT OPENED • COPIED"
+        or (fileSaved and "REPORT OPENED • FILE SAVED" or "REPORT OPENED • COPY PAGES")
     task.delay(3, function()
         if copyButton and copyButton.Parent then
             copyButton.Text = "COPY FULL DIAGNOSTIC"
