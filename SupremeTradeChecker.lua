@@ -3024,6 +3024,26 @@ local function scanInventory()
     end
     state.inventoryScreenList = table.concat(screenNames, ", ")
 
+    state.latestInventory =
+        "InventoryModule: " .. tostring(state.inventoryModuleStatus)
+        .. " | Data entries: " .. tostring(state.inventoryDataEntries)
+        .. " | Missing frames: " .. tostring(state.inventoryMissingFrames)
+        .. " | Frames: " .. tostring(state.inventoryFrames)
+        .. " | Visible: " .. tostring(state.inventoryVisibleFrames)
+        .. " | GUI cards: " .. tostring(state.inventoryGuiFrames)
+        .. " | GUI valued: " .. tostring(state.inventoryGuiValued) .. "/" .. tostring(state.inventoryGuiItems)
+        .. " | Groups: " .. tostring(state.inventoryGroups)
+        .. " | GUI: " .. tostring(state.inventoryGuiPath)
+        .. " | Data path: MyInventory.Data.Weapons[group][itemId].Frame"
+        .. " | Frame refs: " .. tostring(state.inventoryFrameParents)
+        .. " | GUI structure: " .. tostring(state.inventoryGuiStructure)
+        .. " | Numeric threshold: > 0"
+        .. " | Numeric total: " .. formatValue(weaponTotal)
+        .. " | Tier items: " .. tostring(weaponTierCount)
+        .. " | Valued: " .. tostring(weaponKnown) .. "/" .. tostring(weaponCount)
+        .. " | PlayerGui: " .. tostring(state.inventoryScreenList)
+end
+
 local function scanForeignProfileCards()
     local roots = {playerGui}
     local coreGui
@@ -3112,26 +3132,6 @@ local function scanForeignProfileCards()
     state.foreignProfileStatus = activeProfileCount > 0
         and ("visible profile cards: " .. tostring(activeProfileCount))
         or ("no visible profile inventory root found (" .. tostring(#profileRoots) .. " profile roots)")
-end
-
-    state.latestInventory =
-        "InventoryModule: " .. tostring(state.inventoryModuleStatus)
-        .. " | Data entries: " .. tostring(state.inventoryDataEntries)
-        .. " | Missing frames: " .. tostring(state.inventoryMissingFrames)
-        .. " | Frames: " .. tostring(state.inventoryFrames)
-        .. " | Visible: " .. tostring(state.inventoryVisibleFrames)
-        .. " | GUI cards: " .. tostring(state.inventoryGuiFrames)
-        .. " | GUI valued: " .. tostring(state.inventoryGuiValued) .. "/" .. tostring(state.inventoryGuiItems)
-        .. " | Groups: " .. tostring(state.inventoryGroups)
-        .. " | GUI: " .. tostring(state.inventoryGuiPath)
-        .. " | Data path: MyInventory.Data.Weapons[group][itemId].Frame"
-        .. " | Frame refs: " .. tostring(state.inventoryFrameParents)
-        .. " | GUI structure: " .. tostring(state.inventoryGuiStructure)
-        .. " | Numeric threshold: > 0"
-        .. " | Numeric total: " .. formatValue(weaponTotal)
-        .. " | Tier items: " .. tostring(weaponTierCount)
-        .. " | Valued: " .. tostring(weaponKnown) .. "/" .. tostring(weaponCount)
-        .. " | PlayerGui: " .. tostring(state.inventoryScreenList)
 end
 
 __bootStage("BOOT 04/06 — BUILDING MAIN UI", "Creating the Supreme panel...")
