@@ -37,7 +37,7 @@ function Adapter.create(WindowModule)
             Scale = 0.86,
             Theme = {
                 Base = "Midnight",
-                Accent = "Crimson",
+                Accent = "Violet",
                 Density = "Compact",
             },
         })
