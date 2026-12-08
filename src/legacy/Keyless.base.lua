@@ -359,7 +359,7 @@ local CFG = {
     FOVCircle = false, FOVRadius = 150, FOVColor = "Purple",
     SkeletonESP = false, SkeletonColor = "Purple", ShaderPreset = "Default", LocalAura = "None",
     Tracers = false, TracerColor = "Yellow",
-    AutoPickup = false, PickupRange = 300, BoxName = "", BoxCurrency = "Auto", BoxDelay = 1, BoxAuto = false, BoxAnimation = false, UITheme = "Midnight", UIAccent = "Crimson", ConfigSchemaVersion = 2
+    AutoPickup = false, PickupRange = 300, BoxName = "", BoxCurrency = "Auto", BoxDelay = 1, BoxAuto = false, BoxAnimation = false, UITheme = "Midnight", UIAccent = "Violet", ConfigSchemaVersion = 2
 }
 local roles = {} currentSession = nil canFarmNow = false
 local KILLER_ROLES = { murderer = true, zombie = true, killer = true }
@@ -2946,7 +2946,7 @@ label({
     Parent=homeHero
 })
 label({
-    Text="NEON CONTROL CENTER  •  DELTA MOBILE",
+    Text="НЕОНОВЫЙ ЦЕНТР УПРАВЛЕНИЯ  •  DELTA MOBILE",
     Font=Enum.Font.GothamSemibold,
     TextSize=9,
     TextColor3=Color3.fromRGB(190,202,233),
@@ -2996,7 +2996,7 @@ local function makeHomeStatusCard(parent, order, titleText)
         Parent=card
     })
     local value = label({
-        Text="CHECKING",
+        Text="ПРОВЕРКА",
         Font=Enum.Font.GothamBlack,
         TextSize=10,
         TextColor3=THEME.Accent2,
@@ -3016,10 +3016,10 @@ local function makeHomeStatusCard(parent, order, titleText)
     return value
 end
 
-local homeFarmValue = makeHomeStatusCard(homeGrid,1,"AutoFarm")
-local homePickupValue = makeHomeStatusCard(homeGrid,2,"Gun Pickup")
-local homeEspValue = makeHomeStatusCard(homeGrid,3,"Visual ESP")
-local homeMapValue = makeHomeStatusCard(homeGrid,4,"Round State")
+local homeFarmValue = makeHomeStatusCard(homeGrid,1,"АВТОФАРМ")
+local homePickupValue = makeHomeStatusCard(homeGrid,2,"ПОДБОР ОРУЖИЯ")
+local homeEspValue = makeHomeStatusCard(homeGrid,3,"ВИЗУАЛЬНЫЙ ESP")
+local homeMapValue = makeHomeStatusCard(homeGrid,4,"СОСТОЯНИЕ РАУНДА")
 
 local homeHint = create("Frame", {
     Name="HomeHint",
@@ -3029,7 +3029,7 @@ local homeHint = create("Frame", {
     Parent=secHome.Frame
 }, {corner(10),stroke(1,0.78)})
 label({
-    Text="FARM waits for real coins in the active map. GUN PICKUP waits for the real GunDrop hitbox; lobby display models are not collectible drops.",
+    Text="АВТОФАРМ ожидает появления монет на активной карте. АВТОПОДБОР ждёт настоящий дроп оружия; модели в лобби подобрать нельзя.",
     Font=Enum.Font.GothamMedium,
     TextSize=9,
     TextColor3=THEME.SubText,
@@ -3040,6 +3040,8 @@ label({
 })
 
 local function setHomeValue(target, value, color)
+    local statusRU = {READY="ГОТОВО", WAITING="ОЖИДАНИЕ", ["OUT OF RANGE"]="ВНЕ ДАЛЬНОСТИ", ["WAIT MAP"]="ОЖИДАНИЕ КАРТЫ", ["WAIT COINS"]="ОЖИДАНИЕ МОНЕТ", ["NO DROP"]="НЕТ ДРОПА", PAUSED="ПАУЗА", ROUND="РАУНД", ["LOBBY / WAIT"]="ЛОББИ / ОЖИДАНИЕ", LOADING="ЗАГРУЗКА", OFF="ВЫКЛ", ON="ВКЛ"}
+    value = statusRU[value] or value
     if target and target.Parent then
         if target.Text ~= value then target.Text = value end
         target.TextColor3 = color
@@ -3222,7 +3224,7 @@ secCfg:AddButton("Load Settings", function()
     -- Revalidate every persisted value, not only the few controls most likely to break.
     normalizeConfig()
     CFG.UITheme = (CFG.UITheme == "Obsidian" or CFG.UITheme == "Slate") and CFG.UITheme or "Midnight"
-    CFG.UIAccent = ({Crimson=true, Orange=true, Violet=true, Cyan=true, Emerald=true, Gold=true})[CFG.UIAccent] and CFG.UIAccent or "Crimson"
+    CFG.UIAccent = ({Crimson=true, Orange=true, Violet=true, Cyan=true, Emerald=true, Gold=true})[CFG.UIAccent] and CFG.UIAccent or "Violet"
     uiThemeDropdown:Set(CFG.UITheme, true); uiAccentDropdown:Set(CFG.UIAccent, true)
     if win and win._theme then win._theme:SetBase(CFG.UITheme); win._theme:SetAccent(CFG.UIAccent) end
     if CFG.AutoFarm then coinTracker:Start() else coinTracker:Stop() end
