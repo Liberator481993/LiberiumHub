@@ -163,6 +163,7 @@ local function makeControlHandle(section, name, instance, getValue, setValue)
     }, Control)
     table.insert(section.Controls, handle)
     table.insert(section.Tab.SearchIndex, name)
+    table.insert(section.Tab.SearchIndex, tr(name))
     return handle
 end
 
@@ -653,7 +654,7 @@ function Window:_ensureGroup(name)
         Name = "Heading",
         Size = UDim2.new(1, 0, 0, 24),
         BackgroundTransparency = 1,
-        Text = key:upper() .. "   ▾",
+        Text = tr(key):upper() .. "   ▾",
         TextColor3 = theme:Get("Faint"),
         TextSize = 9,
         Font = Enum.Font.GothamBold,
@@ -839,6 +840,7 @@ function Tab:AddSubTab(name, description)
     }, SubTab)
     table.insert(self.SubTabs, sub)
     table.insert(self.SearchIndex, name)
+    table.insert(self.SearchIndex, tr(name))
 
     self.Window._connections:Connect(button.Activated, function()
         self.Window:SelectSubTab(sub)
@@ -914,6 +916,7 @@ function SubTab:AddSection(name, options)
         self.Empty = false
     end
     table.insert(self.Tab.SearchIndex, name)
+    table.insert(self.Tab.SearchIndex, tr(name))
     table.insert(self.Tab.Pages, card)
     return section
 end
@@ -951,7 +954,7 @@ function Section:AddLabel(name, description)
     local value = tostring(name)
     return makeControlHandle(self, name, row, function() return value end, function(nextValue)
         value = tostring(nextValue or "")
-        title.Text = value
+        title.Text = tr(value)
     end)
 end
 
