@@ -1,9 +1,10 @@
-name: v92 source validation
+name: Liberium Hub source validation
 
 on:
   push:
     branches:
       - v92/pulsehub-port
+      - v93/hub-appearance-controls
     paths:
       - "Keyless"
       - "src/**"
@@ -58,7 +59,7 @@ jobs:
           print(f"Keyless bundle matches exactly ({len(tracked)} bytes)") 
           PY
 
-      - name: Compile all v92 Luau sources
+      - name: Compile all modular and bundled Luau sources
         shell: bash
         run: |
           compiler="$RUNNER_TEMP/luau-build/luau-compile"
