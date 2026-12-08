@@ -105,12 +105,12 @@ def build() -> str:
     result = base[:start] + "\n".join(embedded) + base[end:]
     result = re.sub(
         r"^-- LIBERIUM HUB \| .*?$",
-        "-- LIBERIUM HUB | v92 | NOVA UI + PULSEHUB FEATURE PORT",
+        "-- LIBERIUM HUB | v93 | NOVA UI + HUB APPEARANCE CONTROLS",
         result,
         count=1,
         flags=re.MULTILINE,
     )
-    result = result.replace("v91.70", "v92")
+    result = result.replace("v91.70", "v93")
     if "require(script.Parent" in result:
         raise RuntimeError("generated Keyless still contains a ModuleScript require()")
     if "local Win, Tab, Sub, Sec" in result:
