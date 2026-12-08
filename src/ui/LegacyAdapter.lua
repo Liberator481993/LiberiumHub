@@ -31,7 +31,7 @@ function Adapter.create(WindowModule)
         local window = WindowModule.new({
             Title = tostring(title or "LIBERIUM HUB"),
             Subtitle = "MURDER MYSTERY 2",
-            Version = "v92 • NOVA",
+            Version = "v93 • NOVA",
             Size = Vector2.new(812, 584),
             MinSize = Vector2.new(660, 420),
             Scale = 0.86,
@@ -55,7 +55,7 @@ function Adapter.create(WindowModule)
 
         -- Compatibility fields used by LiberiumAPI and the existing cleanup path.
         window.Conns = window.Conns or {}
-        window.Version = "v92 • NOVA"
+        window.Version = "v93 • NOVA"
         return window
     end
 
