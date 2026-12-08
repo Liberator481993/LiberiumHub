@@ -594,10 +594,13 @@ function Window:_bindDragging(handle)
             return
         end
         local delta = input.Position - startPosition
-        self.Root.Position = UDim2.new(
-            startRoot.X.Scale, startRoot.X.Offset + delta.X,
-            startRoot.Y.Scale, startRoot.Y.Offset + delta.Y
-        )
+        local camera = workspace.CurrentCamera
+        local viewport = camera and camera.ViewportSize or Vector2.new(800, 600)
+        local halfX = math.max(0, (viewport.X - self.Root.AbsoluteSize.X) / 2)
+        local halfY = math.max(0, (viewport.Y - self.Root.AbsoluteSize.Y) / 2)
+        local offsetX = math.clamp(startRoot.X.Offset + delta.X, -halfX, halfX)
+        local offsetY = math.clamp(startRoot.Y.Offset + delta.Y, -halfY, halfY)
+        self.Root.Position = UDim2.new(startRoot.X.Scale, offsetX, startRoot.Y.Scale, offsetY)
     end, "drag-changed")
 
     self._connections:Connect(inputService.InputEnded, function(input)
