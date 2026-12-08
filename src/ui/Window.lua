@@ -49,10 +49,61 @@ local function stroke(object, color, transparency, thickness)
     }, object)
 end
 
+local RU = {
+    ["Search tabs and sections"]="Поиск вкладок и функций", ["Search"]="Поиск",
+    ["●  READY"]="●  ГОТОВО", ["Home"]="Главная", ["Your session at a glance"]="Обзор текущей сессии",
+    ["OVERVIEW"]="ОБЗОР", ["AUTOMATION"]="АВТОМАТИЗАЦИЯ", ["VISUALS"]="ВИЗУАЛЫ",
+    ["PLAYER"]="ИГРОК", ["COMBAT"]="БОЙ", ["SYSTEM"]="СИСТЕМА", ["GENERAL"]="ОБЩЕЕ",
+    ["Overview"]="Обзор", ["LIVE OVERVIEW"]="ТЕКУЩАЯ СЕССИЯ", ["Farm"]="Фарм",
+    ["Visuals"]="Визуалы", ["Settings"]="Настройки", ["Player"]="Игрок", ["Combat"]="Бой",
+    ["Coins"]="Монеты", ["Pickup"]="Подбор", ["Boxes"]="Ящики", ["ESP"]="ESP",
+    ["Skeleton"]="Скелет", ["Advanced"]="Дополнительно", ["Loot"]="Добыча",
+    ["Performance"]="Производительность", ["Aesthetics"]="Эффекты", ["Movement"]="Передвижение",
+    ["Fling"]="Отбрасывание", ["Aim"]="Прицеливание", ["Config"]="Конфигурация",
+    ["Appearance"]="Внешний вид", ["Session"]="Сессия", ["Settings"]="Настройки",
+    ["Settings and session management"]="Настройки и управление сессией",
+    ["Coin collection and pickup controls"]="Сбор монет и подбор оружия",
+    ["Player, role and world visual tools"]="ESP игроков, ролей и предметов",
+    ["Movement and character controls"]="Передвижение и управление персонажем",
+    ["Round combat and aim utilities"]="Боевые функции и прицеливание",
+    ["LIVE OVERVIEW"]="ОБЗОР СЕССИИ", ["Settings"]="Настройки",
+    ["Auto Farm"]="Автофарм", ["Auto Pickup Guns"]="Автоподбор оружия",
+    ["Gun Pickup"]="Подбор оружия", ["Mystery Box Opener"]="Открытие ящиков",
+    ["Box"]="Ящик", ["Pay With"]="Оплата", ["Open Delay"]="Задержка открытия",
+    ["Show Animation"]="Показывать анимацию", ["Auto Open"]="Автооткрытие",
+    ["Open Once"]="Открыть один раз", ["Opening Stats"]="Статистика открытия",
+    ["Players"]="Игроки", ["ESP Outline"]="Контур ESP", ["Bones"]="Кости",
+    ["Skeleton ESP"]="Скелетный ESP", ["Player Overlay"]="Интерфейс игрока",
+    ["Box ESP"]="ESP рамки", ["Chams ESP"]="Подсветка Chams",
+    ["Collectibles"]="Предметы", ["Enable Loot ESP"]="ESP предметов",
+    ["Optimization"]="Оптимизация", ["Optimize FPS"]="Оптимизировать FPS",
+    ["Show Stats"]="Показывать статистику", ["Shaders"]="Шейдеры",
+    ["Shader Preset"]="Пресет шейдера", ["Speed & Jump"]="Скорость и прыжок",
+    ["Walk Speed"]="Скорость ходьбы", ["Movement Extensions"]="Доп. передвижение",
+    ["Anti Coin"]="Анти-монета", ["Actions"]="Действия", ["Auto Fling"]="Автоотбрасывание",
+    ["Manual Fling"]="Отбросить вручную", ["Prediction"]="Предсказание",
+    ["Show Aim Prediction"]="Показывать прогноз прицела", ["Projectile Speed"]="Скорость снаряда",
+    ["Interface Theme"]="Тема интерфейса", ["Base Theme"]="Основная тема",
+    ["Accent Color"]="Цвет акцента", ["Save Settings"]="Сохранить настройки",
+    ["Load Settings"]="Загрузить настройки", ["Configuration"]="Конфигурация",
+    ["Anti-AFK"]="Анти-AFK", ["Enable Anti-AFK"]="Включить анти-AFK",
+    ["PRESS KEY"]="НАЖМИТЕ КЛАВИШУ", ["Default"]="Стандартный",
+    ["Neon"]="Неон", ["Cinematic"]="Кинематографичный",
+    ["Midnight"]="Полночь", ["Obsidian"]="Обсидиан", ["Slate"]="Сланец",
+    ["Crimson"]="Малиновый", ["Orange"]="Оранжевый", ["Violet"]="Фиолетовый",
+    ["Cyan"]="Голубой", ["Emerald"]="Изумрудный", ["Gold"]="Золотой",
+    ["Auto"]="Авто", ["Candies"]="Конфеты", ["Halloween Key"]="Хэллоуинский ключ",
+    ["Key"]="Ключ", ["Coins"]="Монеты", ["Gems"]="Самоцветы",
+}
+local function tr(value)
+    local source = tostring(value or "")
+    return RU[source] or source
+end
+
 local function text(parent, value, size, color, font)
     return create("TextLabel", {
         BackgroundTransparency = 1,
-        Text = tostring(value or ""),
+        Text = tr(value),
         TextColor3 = color,
         Font = font or Enum.Font.GothamMedium,
         TextSize = size or 13,
@@ -126,7 +177,7 @@ function Window.new(options)
     self.Options = options
     self.Title = options.Title or "LIBERIUM HUB"
     self.Subtitle = options.Subtitle or "MURDER MYSTERY 2"
-    self.Version = options.Version or "v92"
+    self.Version = options.Version or "v93"
     self.Size = options.Size or DEFAULT_SIZE
     self.MinSize = options.MinSize or MIN_SIZE
     self.ScaleValue = tonumber(options.Scale) or 0.86
@@ -169,6 +220,7 @@ function Window:_mount(parent)
     self._connections:Give(gui, "gui")
     self._connections:Connect(gui:GetPropertyChangedSignal("Enabled"), function()
         self.IsOpen = gui.Enabled
+        if self.LauncherButton then self.LauncherButton.Visible = not self.IsOpen end
     end, "gui-enabled")
 
     self.LayoutSize = self.Size
@@ -279,7 +331,7 @@ function Window:_mount(parent)
         Size = UDim2.new(1, -42, 1, 0),
         BackgroundTransparency = 1,
         ClearTextOnFocus = false,
-        PlaceholderText = "Search tabs and sections",
+        PlaceholderText = tr("Search tabs and sections"),
         PlaceholderColor3 = theme:Get("Faint"),
         Text = "",
         TextColor3 = theme:Get("Text"),
@@ -405,6 +457,51 @@ function Window:_mount(parent)
 
     self:_bindDragging(header)
     self:_bindSearch()
+    self:_mountLauncher(parent)
+end
+
+function Window:_mountLauncher(parent)
+    local launcherGui = create("ScreenGui", {
+        Name = "LiberiumHubLauncher", ResetOnSpawn = false, IgnoreGuiInset = true,
+        ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 3000,
+    }, parent)
+    self.LauncherGui = launcherGui
+    local button = create("TextButton", {
+        Name = "OpenHub", AnchorPoint = Vector2.new(1, 1),
+        Position = UDim2.new(1, -18, 1, -112), Size = UDim2.fromOffset(54, 54),
+        BackgroundColor3 = self._theme:Get("Accent"), BorderSizePixel = 0,
+        Text = "L", TextColor3 = Color3.new(1, 1, 1),
+        Font = Enum.Font.GothamBlack, TextSize = 23, AutoButtonColor = true,
+        Visible = not self.IsOpen, ZIndex = 20,
+    }, launcherGui)
+    self.LauncherButton = button
+    corner(button, 18)
+    stroke(button, self._theme:Get("Line"), 0.08, 1)
+    self._connections:Connect(button.Activated, function() self:SetVisible(true) end, "launcher-open")
+
+    local inputService = game:GetService("UserInputService")
+    local activeInput, startInput, startPosition
+    self._connections:Connect(button.InputBegan, function(input)
+        if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
+        activeInput, startInput = input, input.Position
+        startPosition = Vector2.new(button.AbsolutePosition.X, button.AbsolutePosition.Y)
+    end, "launcher-drag-began")
+    self._connections:Connect(inputService.InputChanged, function(input)
+        if not activeInput then return end
+        local touch = activeInput.UserInputType == Enum.UserInputType.Touch and input == activeInput
+        local mouse = activeInput.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseMovement
+        if not touch and not mouse then return end
+        local camera = workspace.CurrentCamera
+        local viewport = camera and camera.ViewportSize or Vector2.new(800, 600)
+        local delta = input.Position - startInput
+        local x = math.clamp(startPosition.X + delta.X, 8, viewport.X - 62)
+        local y = math.clamp(startPosition.Y + delta.Y, 8, viewport.Y - 62)
+        button.AnchorPoint = Vector2.new(0, 0)
+        button.Position = UDim2.fromOffset(x, y)
+    end, "launcher-drag-changed")
+    self._connections:Connect(inputService.InputEnded, function(input)
+        if activeInput and input == activeInput then activeInput = nil end
+    end, "launcher-drag-ended")
 end
 
 function Window:_bindDragging(handle)
@@ -492,12 +589,12 @@ function Window:_bindViewport()
         if mobile then
             self.BrandTitle.Text = "LIBERIUM"
             self.BrandTitle.TextSize = 10
-            self.Search.PlaceholderText = "Search"
+            self.Search.PlaceholderText = tr("Search")
             self.FooterStatus.TextSize = 8
         else
             self.BrandTitle.Text = self.Title
             self.BrandTitle.TextSize = compactDesktop and 11 or 13
-            self.Search.PlaceholderText = "Search tabs and sections"
+            self.Search.PlaceholderText = tr("Search tabs and sections")
             self.FooterStatus.TextSize = 9
         end
 
@@ -564,7 +661,7 @@ function Window:_ensureGroup(name)
     self._connections:Connect(heading.Activated, function()
         group.Expanded = not group.Expanded
         entries.Visible = group.Expanded
-        heading.Text = key:upper() .. (group.Expanded and "   ▾" or "   ▸")
+        heading.Text = tr(key):upper() .. (group.Expanded and "   ▾" or "   ▸")
     end, "group-" .. key)
 
     self._connections:Give(layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
@@ -701,7 +798,7 @@ function Tab:AddSubTab(name, description)
         BackgroundColor3 = self.Window._theme:Get("Surface2"),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
-        Text = name,
+        Text = tr(name),
         TextColor3 = self.Window._theme:Get("Muted"),
         TextSize = 10,
         Font = Enum.Font.GothamSemibold,
@@ -1030,7 +1127,7 @@ function Section:AddDropdown(name, options, defaultValue, callback)
         Size = UDim2.new(1, -16, 0, 27),
         BackgroundColor3 = self.Tab.Window._theme:Get("Elevated"),
         BorderSizePixel = 0,
-        Text = value .. "   ▾",
+        Text = tr(value) .. "   ▾",
         TextColor3 = self.Tab.Window._theme:Get("Text"),
         TextSize = 10,
         Font = Enum.Font.GothamMedium,
@@ -1051,7 +1148,7 @@ function Section:AddDropdown(name, options, defaultValue, callback)
     end
     local function choose(nextValue)
         value = tostring(nextValue)
-        button.Text = value .. "   ▾"
+        button.Text = tr(value) .. "   ▾"
         closePopup()
         if type(callback) == "function" then
             callback(value)
@@ -1092,7 +1189,7 @@ function Section:AddDropdown(name, options, defaultValue, callback)
                 Size = UDim2.new(1, -4, 0, 28),
                 BackgroundColor3 = labelText == value and self.Tab.Window._theme:Get("Surface2") or self.Tab.Window._theme:Get("Elevated"),
                 BorderSizePixel = 0,
-                Text = (labelText == value and "✓  " or "   ") .. labelText,
+                Text = (labelText == value and "✓  " or "   ") .. tr(labelText),
                 TextColor3 = self.Tab.Window._theme:Get("Text"),
                 TextSize = 10,
                 Font = Enum.Font.GothamMedium,
@@ -1192,8 +1289,8 @@ function Window:SelectTab(tab)
     end
 
     self.CurrentTab = tab
-    self.ActiveTitle.Text = tab.Name
-    self.ActiveDescription.Text = tab.Description or ""
+    self.ActiveTitle.Text = tr(tab.Name)
+    self.ActiveDescription.Text = tr(tab.Description or "")
     self.SubNavigation.Visible = #tab.SubTabs > 1
 
     for _, item in ipairs(self.TabList) do
@@ -1222,8 +1319,8 @@ function Window:SelectSubTab(sub)
     self.CurrentTab = sub.Tab
     self.CurrentSubTab = sub
     sub.Tab.ActiveSub = sub
-    self.ActiveTitle.Text = sub.Tab.Name
-    self.ActiveDescription.Text = sub.Description or sub.Tab.Description or ""
+    self.ActiveTitle.Text = tr(sub.Tab.Name)
+    self.ActiveDescription.Text = tr(sub.Description or sub.Tab.Description or "")
     self.SubNavigation.Visible = #sub.Tab.SubTabs > 1
 
     for _, tab in ipairs(self.TabList) do
@@ -1283,6 +1380,7 @@ function Window:SetVisible(visible)
     if self.Destroyed or not self.Gui then return end
     self.IsOpen = visible ~= false
     self.Gui.Enabled = self.IsOpen
+    if self.LauncherButton then self.LauncherButton.Visible = not self.IsOpen end
 end
 function Window:Toggle()
     self:SetVisible(not self.IsOpen)
@@ -1373,6 +1471,8 @@ function Window:Destroy()
     if self.Gui and self.Gui.Parent then
         self.Gui:Destroy()
     end
+    if self.LauncherGui and self.LauncherGui.Parent then self.LauncherGui:Destroy() end
+    self.LauncherGui, self.LauncherButton = nil, nil
     self.Gui, self.Root, self.Shell = nil, nil, nil
 end
 
