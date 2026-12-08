@@ -542,6 +542,7 @@ function Window:_mountLauncher(parent)
     }, launcherGui)
     self.LauncherButton = button
     corner(button, 18)
+    self:_bindColor(button, "BackgroundColor3", "Accent", "launcher-accent")
     stroke(button, self._theme:Get("Line"), 0.08, 1)
     self._connections:Connect(button.Activated, function() self:SetVisible(true) end, "launcher-open")
 
