@@ -17,12 +17,12 @@ end
 
 local BASES = {
     Midnight = {
-        Background = "#0C0D10",
-        Sidebar = "#0F1014",
-        Surface = "#14161B",
-        Surface2 = "#1B1E25",
-        Elevated = "#22252D",
-        Line = "#1F2229",
+        Background = "#080A12",
+        Sidebar = "#0C1020",
+        Surface = "#11182A",
+        Surface2 = "#19233A",
+        Elevated = "#222E49",
+        Line = "#29334D",
         Text = "#ECEEF3",
         Muted = "#8A8F9E",
         Faint = "#575C69",
@@ -55,13 +55,13 @@ local ACCENTS = {
     Crimson = "#D64458",
     Orange = "#FF7A1A",
     Violet = "#A879FF",
-    Cyan = "#49CFF3",
-    Emerald = "#3DDC97",
+    Cyan = "#49DAFF",
+    Emerald = "#57E7AE",
     Gold = "#F5B94A",
 }
 
 local FIXED = {
-    Success = "#3DDC97",
+    Success = "#57E7AE",
     Warning = "#F5B94A",
     Danger = "#F0506E",
     LogoGlow = "#FF7A1A",
@@ -84,9 +84,9 @@ function Theme.create(options)
         baseName = "Midnight"
     end
 
-    local accentName = options.Accent or "Crimson"
+    local accentName = options.Accent or "Violet"
     if not ACCENTS[accentName] then
-        accentName = "Crimson"
+        accentName = "Violet"
     end
 
     local tokens = {}
