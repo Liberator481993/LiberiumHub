@@ -2499,12 +2499,16 @@ function Window:_mountLauncher(parent)
     corner(button, 18)
     self:_bindColor(button, "BackgroundColor3", "Accent", "launcher-accent")
     stroke(button, self._theme:Get("Line"), 0.08, 1)
-    self._connections:Connect(button.Activated, function() self:SetVisible(true) end, "launcher-open")
 
     local inputService = game:GetService("UserInputService")
     local activeInput, startInput, startPosition
+    local dragged = false
+    self._connections:Connect(button.Activated, function()
+        if not dragged then self:SetVisible(true) end
+    end, "launcher-activate")
     self._connections:Connect(button.InputBegan, function(input)
         if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
+        dragged = false
         activeInput, startInput = input, input.Position
         startPosition = Vector2.new(button.AbsolutePosition.X, button.AbsolutePosition.Y)
     end, "launcher-drag-began")
@@ -2516,6 +2520,7 @@ function Window:_mountLauncher(parent)
         local camera = workspace.CurrentCamera
         local viewport = camera and camera.ViewportSize or Vector2.new(800, 600)
         local delta = input.Position - startInput
+        if delta.Magnitude > 6 then dragged = true end
         local x = math.clamp(startPosition.X + delta.X, 8, viewport.X - 62)
         local y = math.clamp(startPosition.Y + delta.Y, 8, viewport.Y - 62)
         button.AnchorPoint = Vector2.new(0, 0)
