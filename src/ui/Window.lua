@@ -50,7 +50,7 @@ local function stroke(object, color, transparency, thickness)
 end
 
 local RU = {
-    ["Search tabs and sections"]="Поиск вкладок и функций", ["Search"]="Поиск",
+    ["Search tabs and sections"]="Поиск вкладок и функций", ["Search"]="Поиск", ["General"]="Общее", ["Select..."]="Выбрать...",
     ["●  READY"]="●  ГОТОВО", ["Home"]="Главная", ["Your session at a glance"]="Обзор текущей сессии",
     ["OVERVIEW"]="ОБЗОР", ["AUTOMATION"]="АВТОМАТИЗАЦИЯ", ["VISUALS"]="ВИЗУАЛЫ",
     ["PLAYER"]="ИГРОК", ["COMBAT"]="БОЙ", ["SYSTEM"]="СИСТЕМА", ["GENERAL"]="ОБЩЕЕ",
