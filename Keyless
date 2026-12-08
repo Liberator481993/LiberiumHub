@@ -1,4 +1,4 @@
--- LIBERIUM HUB | v92 | NOVA UI + PULSEHUB FEATURE PORT
+-- LIBERIUM HUB | v93 | NOVA UI + HUB APPEARANCE CONTROLS
 pcall(function() warn("[Liberium][BOOT] BOOT_0_ENTRY") end)
 local Players = game:GetService("Players")
 pcall(function() warn("[Liberium][BOOT] BOOT_1_PLAYERS_SERVICE") end)
