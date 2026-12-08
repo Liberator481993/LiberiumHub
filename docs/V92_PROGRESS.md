@@ -1,4 +1,4 @@
-# Liberium Hub v92 — implementation progress
+# Liberium Hub v93 — implementation progress
 
 Working branch: \`v92/pulsehub-port\`  
 Base branch: \`v92/pulsehub-ui-parity\`  
@@ -85,3 +85,17 @@ Still pending in this stage: bomb jump, invisibility, glitch speed, wall hop and
 8. Release integration and final verification.
 
 Each stage will be marked complete only after its implementation and available checks pass. A static compile is not a substitute for executor runtime verification.
+
+
+## v93 — Hub appearance controls
+
+**Implementation status:** added to the Settings tab and bundled executor entry point.
+
+- Added an Appearance subtab separate from Configuration.
+- Added live Base Theme selection: Midnight, Obsidian, Slate.
+- Added live Accent Color selection: Crimson, Orange, Violet, Cyan, Emerald, Gold.
+- Added both selections to the existing config payload so Save/Load Settings preserves the user's appearance.
+- Validates loaded theme/accent values against the supported preset list before applying them.
+- Updated both modular source (`src/legacy/Keyless.base.lua`) and generated single-file entry point (`Keyless`).
+
+**Validation status:** awaiting GitHub Actions compile and reproducible-bundle checks. No live Delta/Arceus X runtime test has been performed.
