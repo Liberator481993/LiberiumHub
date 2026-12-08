@@ -1,4 +1,4 @@
--- LIBERIUM HUB | v93 | NOVA UI + HUB APPEARANCE CONTROLS
+-- LIBERIUM HUB | v93 | RUSSIAN NEON GLASS + MOBILE LAUNCHER
 pcall(function() warn("[Liberium][BOOT] BOOT_0_ENTRY") end)
 local Players = game:GetService("Players")
 pcall(function() warn("[Liberium][BOOT] BOOT_1_PLAYERS_SERVICE") end)
@@ -359,7 +359,7 @@ local CFG = {
     FOVCircle = false, FOVRadius = 150, FOVColor = "Purple",
     SkeletonESP = false, SkeletonColor = "Purple", ShaderPreset = "Default", LocalAura = "None",
     Tracers = false, TracerColor = "Yellow",
-    AutoPickup = false, PickupRange = 300, BoxName = "", BoxCurrency = "Auto", BoxDelay = 1, BoxAuto = false, BoxAnimation = false, UITheme = "Midnight", UIAccent = "Crimson", ConfigSchemaVersion = 2
+    AutoPickup = false, PickupRange = 300, BoxName = "", BoxCurrency = "Auto", BoxDelay = 1, BoxAuto = false, BoxAnimation = false, UITheme = "Midnight", UIAccent = "Violet", ConfigSchemaVersion = 2
 }
 local roles = {} currentSession = nil canFarmNow = false
 local KILLER_ROLES = { murderer = true, zombie = true, killer = true }
@@ -1745,12 +1745,12 @@ end
 
 local BASES = {
     Midnight = {
-        Background = "#0C0D10",
-        Sidebar = "#0F1014",
-        Surface = "#14161B",
-        Surface2 = "#1B1E25",
-        Elevated = "#22252D",
-        Line = "#1F2229",
+        Background = "#080A12",
+        Sidebar = "#0C1020",
+        Surface = "#11182A",
+        Surface2 = "#19233A",
+        Elevated = "#222E49",
+        Line = "#29334D",
         Text = "#ECEEF3",
         Muted = "#8A8F9E",
         Faint = "#575C69",
@@ -1783,13 +1783,13 @@ local ACCENTS = {
     Crimson = "#D64458",
     Orange = "#FF7A1A",
     Violet = "#A879FF",
-    Cyan = "#49CFF3",
-    Emerald = "#3DDC97",
+    Cyan = "#49DAFF",
+    Emerald = "#57E7AE",
     Gold = "#F5B94A",
 }
 
 local FIXED = {
-    Success = "#3DDC97",
+    Success = "#57E7AE",
     Warning = "#F5B94A",
     Danger = "#F0506E",
     LogoGlow = "#FF7A1A",
@@ -1812,9 +1812,9 @@ function Theme.create(options)
         baseName = "Midnight"
     end
 
-    local accentName = options.Accent or "Crimson"
+    local accentName = options.Accent or "Violet"
     if not ACCENTS[accentName] then
-        accentName = "Crimson"
+        accentName = "Violet"
     end
 
     local tokens = {}
@@ -2004,10 +2004,84 @@ local function stroke(object, color, transparency, thickness)
     }, object)
 end
 
+local RU = {
+    ["Search tabs and sections"]="Поиск вкладок и функций", ["Search"]="Поиск",
+    ["●  READY"]="●  ГОТОВО", ["Home"]="Главная", ["Your session at a glance"]="Обзор текущей сессии",
+    ["OVERVIEW"]="ОБЗОР", ["AUTOMATION"]="АВТОМАТИЗАЦИЯ", ["VISUALS"]="ВИЗУАЛЫ",
+    ["PLAYER"]="ИГРОК", ["COMBAT"]="БОЙ", ["SYSTEM"]="СИСТЕМА", ["GENERAL"]="ОБЩЕЕ",
+    ["Overview"]="Обзор", ["LIVE OVERVIEW"]="ТЕКУЩАЯ СЕССИЯ", ["Farm"]="Фарм",
+    ["Visuals"]="Визуалы", ["Settings"]="Настройки", ["Player"]="Игрок", ["Combat"]="Бой",
+    ["Coins"]="Монеты", ["Pickup"]="Подбор", ["Boxes"]="Ящики", ["ESP"]="ESP",
+    ["Skeleton"]="Скелет", ["Advanced"]="Дополнительно", ["Loot"]="Добыча",
+    ["Performance"]="Производительность", ["Aesthetics"]="Эффекты", ["Movement"]="Передвижение",
+    ["Fling"]="Отбрасывание", ["Aim"]="Прицеливание", ["Config"]="Конфигурация",
+    ["Appearance"]="Внешний вид", ["Session"]="Сессия", ["Settings"]="Настройки",
+    ["Settings and session management"]="Настройки и управление сессией",
+    ["Coin collection and pickup controls"]="Сбор монет и подбор оружия",
+    ["Player, role and world visual tools"]="ESP игроков, ролей и предметов",
+    ["Movement and character controls"]="Передвижение и управление персонажем",
+    ["Round combat and aim utilities"]="Боевые функции и прицеливание",
+    ["LIVE OVERVIEW"]="ОБЗОР СЕССИИ", ["Settings"]="Настройки",
+    ["Auto Farm"]="Автофарм", ["Auto Pickup Guns"]="Автоподбор оружия",
+    ["Gun Pickup"]="Подбор оружия", ["Mystery Box Opener"]="Открытие ящиков",
+    ["Box"]="Ящик", ["Pay With"]="Оплата", ["Open Delay"]="Задержка открытия",
+    ["Show Animation"]="Показывать анимацию", ["Auto Open"]="Автооткрытие",
+    ["Open Once"]="Открыть один раз", ["Opening Stats"]="Статистика открытия",
+    ["Players"]="Игроки", ["ESP Outline"]="Контур ESP", ["Bones"]="Кости",
+    ["Skeleton ESP"]="Скелетный ESP", ["Player Overlay"]="Интерфейс игрока",
+    ["Box ESP"]="ESP рамки", ["Chams ESP"]="Подсветка Chams",
+    ["Collectibles"]="Предметы", ["Enable Loot ESP"]="ESP предметов",
+    ["Optimization"]="Оптимизация", ["Optimize FPS"]="Оптимизировать FPS",
+    ["Show Stats"]="Показывать статистику", ["Shaders"]="Шейдеры",
+    ["Shader Preset"]="Пресет шейдера", ["Speed & Jump"]="Скорость и прыжок",
+    ["Walk Speed"]="Скорость ходьбы", ["Movement Extensions"]="Доп. передвижение",
+    ["Anti Coin"]="Анти-монета", ["Actions"]="Действия", ["Auto Fling"]="Автоотбрасывание",
+    ["Manual Fling"]="Отбросить вручную", ["Prediction"]="Предсказание",
+    ["Show Aim Prediction"]="Показывать прогноз прицела", ["Projectile Speed"]="Скорость снаряда",
+    ["Interface Theme"]="Тема интерфейса", ["Base Theme"]="Основная тема",
+    ["Accent Color"]="Цвет акцента", ["Save Settings"]="Сохранить настройки",
+    ["Load Settings"]="Загрузить настройки", ["Configuration"]="Конфигурация",
+    ["Anti-AFK"]="Анти-AFK", ["Enable Anti-AFK"]="Включить анти-AFK",
+    ["PRESS KEY"]="НАЖМИТЕ КЛАВИШУ", ["Default"]="Стандартный",
+    ["Neon"]="Неон", ["Cinematic"]="Кинематографичный",
+    ["Midnight"]="Полночь", ["Obsidian"]="Обсидиан", ["Slate"]="Сланец",
+    ["Crimson"]="Малиновый", ["Orange"]="Оранжевый", ["Violet"]="Фиолетовый",
+    ["Cyan"]="Голубой", ["Emerald"]="Изумрудный", ["Gold"]="Золотой",
+    ["Farm Speed"]="Скорость фарма",
+    ["Pickup Distance"]="Дистанция подбора",
+    ["Skeleton Color"]="Цвет скелета",
+    ["Jump Power"]="Сила прыжка",
+    ["Infinite Jump"]="Бесконечный прыжок",
+    ["Fly Speed"]="Скорость полёта",
+    ["Spin Speed"]="Скорость вращения",
+    ["Custom Gravity"]="Своя гравитация",
+    ["Gravity"]="Гравитация",
+    ["Camera Noclip"]="Ноклип камеры",
+    ["Speed Glitch"]="Спид-глитч",
+    ["Anti-Fling"]="Защита от отбрасывания",
+    ["Prediction Style"]="Стиль предсказания",
+    ["Crosshair"]="Прицел",
+    ["Show FOV Circle"]="Показывать круг FOV",
+    ["FOV Radius"]="Радиус FOV",
+    ["FOV Circle Color"]="Цвет круга FOV",
+    ["Tracer Color"]="Цвет трассеров",
+    ["Bullet Tracers"]="Трассеры пуль",
+    ["Local Aura"]="Локальная аура",
+    ["None"]="Нет",
+    ["Fire"]="Огонь",
+    ["Ice"]="Лёд",
+    ["Auto"]="Авто", ["Candies"]="Конфеты", ["Halloween Key"]="Хэллоуинский ключ",
+    ["Key"]="Ключ", ["Coins"]="Монеты", ["Gems"]="Самоцветы",
+}
+local function tr(value)
+    local source = tostring(value or "")
+    return RU[source] or source
+end
+
 local function text(parent, value, size, color, font)
     return create("TextLabel", {
         BackgroundTransparency = 1,
-        Text = tostring(value or ""),
+        Text = tr(value),
         TextColor3 = color,
         Font = font or Enum.Font.GothamMedium,
         TextSize = size or 13,
@@ -2044,6 +2118,7 @@ local function makeControlHandle(section, name, instance, getValue, setValue)
     }, Control)
     table.insert(section.Controls, handle)
     table.insert(section.Tab.SearchIndex, name)
+    table.insert(section.Tab.SearchIndex, tr(name))
     return handle
 end
 
@@ -2081,7 +2156,7 @@ function Window.new(options)
     self.Options = options
     self.Title = options.Title or "LIBERIUM HUB"
     self.Subtitle = options.Subtitle or "MURDER MYSTERY 2"
-    self.Version = options.Version or "v92"
+    self.Version = options.Version or "v93"
     self.Size = options.Size or DEFAULT_SIZE
     self.MinSize = options.MinSize or MIN_SIZE
     self.ScaleValue = tonumber(options.Scale) or 0.86
@@ -2124,6 +2199,7 @@ function Window:_mount(parent)
     self._connections:Give(gui, "gui")
     self._connections:Connect(gui:GetPropertyChangedSignal("Enabled"), function()
         self.IsOpen = gui.Enabled
+        if self.LauncherButton then self.LauncherButton.Visible = not self.IsOpen end
     end, "gui-enabled")
 
     self.LayoutSize = self.Size
@@ -2234,7 +2310,7 @@ function Window:_mount(parent)
         Size = UDim2.new(1, -42, 1, 0),
         BackgroundTransparency = 1,
         ClearTextOnFocus = false,
-        PlaceholderText = "Search tabs and sections",
+        PlaceholderText = tr("Search tabs and sections"),
         PlaceholderColor3 = theme:Get("Faint"),
         Text = "",
         TextColor3 = theme:Get("Text"),
@@ -2360,6 +2436,51 @@ function Window:_mount(parent)
 
     self:_bindDragging(header)
     self:_bindSearch()
+    self:_mountLauncher(parent)
+end
+
+function Window:_mountLauncher(parent)
+    local launcherGui = create("ScreenGui", {
+        Name = "LiberiumHubLauncher", ResetOnSpawn = false, IgnoreGuiInset = true,
+        ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 3000,
+    }, parent)
+    self.LauncherGui = launcherGui
+    local button = create("TextButton", {
+        Name = "OpenHub", AnchorPoint = Vector2.new(1, 1),
+        Position = UDim2.new(1, -18, 1, -112), Size = UDim2.fromOffset(54, 54),
+        BackgroundColor3 = self._theme:Get("Accent"), BorderSizePixel = 0,
+        Text = "L", TextColor3 = Color3.new(1, 1, 1),
+        Font = Enum.Font.GothamBlack, TextSize = 23, AutoButtonColor = true,
+        Visible = not self.IsOpen, ZIndex = 20,
+    }, launcherGui)
+    self.LauncherButton = button
+    corner(button, 18)
+    stroke(button, self._theme:Get("Line"), 0.08, 1)
+    self._connections:Connect(button.Activated, function() self:SetVisible(true) end, "launcher-open")
+
+    local inputService = game:GetService("UserInputService")
+    local activeInput, startInput, startPosition
+    self._connections:Connect(button.InputBegan, function(input)
+        if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
+        activeInput, startInput = input, input.Position
+        startPosition = Vector2.new(button.AbsolutePosition.X, button.AbsolutePosition.Y)
+    end, "launcher-drag-began")
+    self._connections:Connect(inputService.InputChanged, function(input)
+        if not activeInput then return end
+        local touch = activeInput.UserInputType == Enum.UserInputType.Touch and input == activeInput
+        local mouse = activeInput.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseMovement
+        if not touch and not mouse then return end
+        local camera = workspace.CurrentCamera
+        local viewport = camera and camera.ViewportSize or Vector2.new(800, 600)
+        local delta = input.Position - startInput
+        local x = math.clamp(startPosition.X + delta.X, 8, viewport.X - 62)
+        local y = math.clamp(startPosition.Y + delta.Y, 8, viewport.Y - 62)
+        button.AnchorPoint = Vector2.new(0, 0)
+        button.Position = UDim2.fromOffset(x, y)
+    end, "launcher-drag-changed")
+    self._connections:Connect(inputService.InputEnded, function(input)
+        if activeInput and input == activeInput then activeInput = nil end
+    end, "launcher-drag-ended")
 end
 
 function Window:_bindDragging(handle)
@@ -2447,12 +2568,12 @@ function Window:_bindViewport()
         if mobile then
             self.BrandTitle.Text = "LIBERIUM"
             self.BrandTitle.TextSize = 10
-            self.Search.PlaceholderText = "Search"
+            self.Search.PlaceholderText = tr("Search")
             self.FooterStatus.TextSize = 8
         else
             self.BrandTitle.Text = self.Title
             self.BrandTitle.TextSize = compactDesktop and 11 or 13
-            self.Search.PlaceholderText = "Search tabs and sections"
+            self.Search.PlaceholderText = tr("Search tabs and sections")
             self.FooterStatus.TextSize = 9
         end
 
@@ -2488,7 +2609,7 @@ function Window:_ensureGroup(name)
         Name = "Heading",
         Size = UDim2.new(1, 0, 0, 24),
         BackgroundTransparency = 1,
-        Text = key:upper() .. "   ▾",
+        Text = tr(key):upper() .. "   ▾",
         TextColor3 = theme:Get("Faint"),
         TextSize = 9,
         Font = Enum.Font.GothamBold,
@@ -2519,7 +2640,7 @@ function Window:_ensureGroup(name)
     self._connections:Connect(heading.Activated, function()
         group.Expanded = not group.Expanded
         entries.Visible = group.Expanded
-        heading.Text = key:upper() .. (group.Expanded and "   ▾" or "   ▸")
+        heading.Text = tr(key):upper() .. (group.Expanded and "   ▾" or "   ▸")
     end, "group-" .. key)
 
     self._connections:Give(layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
@@ -2656,7 +2777,7 @@ function Tab:AddSubTab(name, description)
         BackgroundColor3 = self.Window._theme:Get("Surface2"),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
-        Text = name,
+        Text = tr(name),
         TextColor3 = self.Window._theme:Get("Muted"),
         TextSize = 10,
         Font = Enum.Font.GothamSemibold,
@@ -2674,6 +2795,7 @@ function Tab:AddSubTab(name, description)
     }, SubTab)
     table.insert(self.SubTabs, sub)
     table.insert(self.SearchIndex, name)
+    table.insert(self.SearchIndex, tr(name))
 
     self.Window._connections:Connect(button.Activated, function()
         self.Window:SelectSubTab(sub)
@@ -2749,6 +2871,7 @@ function SubTab:AddSection(name, options)
         self.Empty = false
     end
     table.insert(self.Tab.SearchIndex, name)
+    table.insert(self.Tab.SearchIndex, tr(name))
     table.insert(self.Tab.Pages, card)
     return section
 end
@@ -2786,7 +2909,7 @@ function Section:AddLabel(name, description)
     local value = tostring(name)
     return makeControlHandle(self, name, row, function() return value end, function(nextValue)
         value = tostring(nextValue or "")
-        title.Text = value
+        title.Text = tr(value)
     end)
 end
 
@@ -2985,7 +3108,7 @@ function Section:AddDropdown(name, options, defaultValue, callback)
         Size = UDim2.new(1, -16, 0, 27),
         BackgroundColor3 = self.Tab.Window._theme:Get("Elevated"),
         BorderSizePixel = 0,
-        Text = value .. "   ▾",
+        Text = tr(value) .. "   ▾",
         TextColor3 = self.Tab.Window._theme:Get("Text"),
         TextSize = 10,
         Font = Enum.Font.GothamMedium,
@@ -3006,7 +3129,7 @@ function Section:AddDropdown(name, options, defaultValue, callback)
     end
     local function choose(nextValue)
         value = tostring(nextValue)
-        button.Text = value .. "   ▾"
+        button.Text = tr(value) .. "   ▾"
         closePopup()
         if type(callback) == "function" then
             callback(value)
@@ -3047,7 +3170,7 @@ function Section:AddDropdown(name, options, defaultValue, callback)
                 Size = UDim2.new(1, -4, 0, 28),
                 BackgroundColor3 = labelText == value and self.Tab.Window._theme:Get("Surface2") or self.Tab.Window._theme:Get("Elevated"),
                 BorderSizePixel = 0,
-                Text = (labelText == value and "✓  " or "   ") .. labelText,
+                Text = (labelText == value and "✓  " or "   ") .. tr(labelText),
                 TextColor3 = self.Tab.Window._theme:Get("Text"),
                 TextSize = 10,
                 Font = Enum.Font.GothamMedium,
@@ -3147,8 +3270,8 @@ function Window:SelectTab(tab)
     end
 
     self.CurrentTab = tab
-    self.ActiveTitle.Text = tab.Name
-    self.ActiveDescription.Text = tab.Description or ""
+    self.ActiveTitle.Text = tr(tab.Name)
+    self.ActiveDescription.Text = tr(tab.Description or "")
     self.SubNavigation.Visible = #tab.SubTabs > 1
 
     for _, item in ipairs(self.TabList) do
@@ -3177,8 +3300,8 @@ function Window:SelectSubTab(sub)
     self.CurrentTab = sub.Tab
     self.CurrentSubTab = sub
     sub.Tab.ActiveSub = sub
-    self.ActiveTitle.Text = sub.Tab.Name
-    self.ActiveDescription.Text = sub.Description or sub.Tab.Description or ""
+    self.ActiveTitle.Text = tr(sub.Tab.Name)
+    self.ActiveDescription.Text = tr(sub.Description or sub.Tab.Description or "")
     self.SubNavigation.Visible = #sub.Tab.SubTabs > 1
 
     for _, tab in ipairs(self.TabList) do
@@ -3238,6 +3361,7 @@ function Window:SetVisible(visible)
     if self.Destroyed or not self.Gui then return end
     self.IsOpen = visible ~= false
     self.Gui.Enabled = self.IsOpen
+    if self.LauncherButton then self.LauncherButton.Visible = not self.IsOpen end
 end
 function Window:Toggle()
     self:SetVisible(not self.IsOpen)
@@ -3328,6 +3452,8 @@ function Window:Destroy()
     if self.Gui and self.Gui.Parent then
         self.Gui:Destroy()
     end
+    if self.LauncherGui and self.LauncherGui.Parent then self.LauncherGui:Destroy() end
+    self.LauncherGui, self.LauncherButton = nil, nil
     self.Gui, self.Root, self.Shell = nil, nil, nil
 end
 
@@ -3347,21 +3473,21 @@ local EmbeddedAdapter = (function()
 local Adapter = {}
 
 local GROUPS = {
-    Home = "OVERVIEW",
-    Farm = "AUTOMATION",
-    Visuals = "VISUALS",
-    Player = "PLAYER",
-    Combat = "COMBAT",
-    Settings = "SYSTEM",
+    Home = "ОБЗОР",
+    Farm = "АВТОМАТИЗАЦИЯ",
+    Visuals = "ВИЗУАЛЫ",
+    Player = "ИГРОК",
+    Combat = "БОЙ",
+    Settings = "СИСТЕМА",
 }
 
 local DESCRIPTIONS = {
-    Home = "Your MM2 session at a glance",
-    Farm = "Coin collection and pickup controls",
-    Visuals = "Player, role and world visual tools",
-    Player = "Movement and character controls",
-    Combat = "Round combat and aim utilities",
-    Settings = "Configuration and session management",
+    Home = "Обзор текущей сессии MM2",
+    Farm = "Сбор монет и подбор оружия",
+    Visuals = "ESP игроков, ролей и предметов",
+    Player = "Передвижение и управление персонажем",
+    Combat = "Боевые функции и прицеливание",
+    Settings = "Настройки и управление сессией",
 }
 
 function Adapter.create(WindowModule)
@@ -3380,7 +3506,7 @@ function Adapter.create(WindowModule)
             Scale = 0.86,
             Theme = {
                 Base = "Midnight",
-                Accent = "Crimson",
+                Accent = "Violet",
                 Density = "Compact",
             },
         })
@@ -6152,7 +6278,7 @@ label({
     Parent=homeHero
 })
 label({
-    Text="NEON CONTROL CENTER  •  DELTA MOBILE",
+    Text="НЕОНОВЫЙ ЦЕНТР УПРАВЛЕНИЯ  •  DELTA MOBILE",
     Font=Enum.Font.GothamSemibold,
     TextSize=9,
     TextColor3=Color3.fromRGB(190,202,233),
@@ -6202,7 +6328,7 @@ local function makeHomeStatusCard(parent, order, titleText)
         Parent=card
     })
     local value = label({
-        Text="CHECKING",
+        Text="ПРОВЕРКА",
         Font=Enum.Font.GothamBlack,
         TextSize=10,
         TextColor3=THEME.Accent2,
@@ -6222,10 +6348,10 @@ local function makeHomeStatusCard(parent, order, titleText)
     return value
 end
 
-local homeFarmValue = makeHomeStatusCard(homeGrid,1,"AutoFarm")
-local homePickupValue = makeHomeStatusCard(homeGrid,2,"Gun Pickup")
-local homeEspValue = makeHomeStatusCard(homeGrid,3,"Visual ESP")
-local homeMapValue = makeHomeStatusCard(homeGrid,4,"Round State")
+local homeFarmValue = makeHomeStatusCard(homeGrid,1,"АВТОФАРМ")
+local homePickupValue = makeHomeStatusCard(homeGrid,2,"ПОДБОР ОРУЖИЯ")
+local homeEspValue = makeHomeStatusCard(homeGrid,3,"ВИЗУАЛЬНЫЙ ESP")
+local homeMapValue = makeHomeStatusCard(homeGrid,4,"СОСТОЯНИЕ РАУНДА")
 
 local homeHint = create("Frame", {
     Name="HomeHint",
@@ -6235,7 +6361,7 @@ local homeHint = create("Frame", {
     Parent=secHome.Frame
 }, {corner(10),stroke(1,0.78)})
 label({
-    Text="FARM waits for real coins in the active map. GUN PICKUP waits for the real GunDrop hitbox; lobby display models are not collectible drops.",
+    Text="АВТОФАРМ ожидает появления монет на активной карте. АВТОПОДБОР ждёт настоящий дроп оружия; модели в лобби подобрать нельзя.",
     Font=Enum.Font.GothamMedium,
     TextSize=9,
     TextColor3=THEME.SubText,
@@ -6246,6 +6372,8 @@ label({
 })
 
 local function setHomeValue(target, value, color)
+    local statusRU = {READY="ГОТОВО", WAITING="ОЖИДАНИЕ", ["OUT OF RANGE"]="ВНЕ ДАЛЬНОСТИ", ["WAIT MAP"]="ОЖИДАНИЕ КАРТЫ", ["WAIT COINS"]="ОЖИДАНИЕ МОНЕТ", ["NO DROP"]="НЕТ ДРОПА", PAUSED="ПАУЗА", ROUND="РАУНД", ["LOBBY / WAIT"]="ЛОББИ / ОЖИДАНИЕ", LOADING="ЗАГРУЗКА", OFF="ВЫКЛ", ON="ВКЛ"}
+    value = statusRU[value] or value
     if target and target.Parent then
         if target.Text ~= value then target.Text = value end
         target.TextColor3 = color
@@ -6428,7 +6556,7 @@ secCfg:AddButton("Load Settings", function()
     -- Revalidate every persisted value, not only the few controls most likely to break.
     normalizeConfig()
     CFG.UITheme = (CFG.UITheme == "Obsidian" or CFG.UITheme == "Slate") and CFG.UITheme or "Midnight"
-    CFG.UIAccent = ({Crimson=true, Orange=true, Violet=true, Cyan=true, Emerald=true, Gold=true})[CFG.UIAccent] and CFG.UIAccent or "Crimson"
+    CFG.UIAccent = ({Crimson=true, Orange=true, Violet=true, Cyan=true, Emerald=true, Gold=true})[CFG.UIAccent] and CFG.UIAccent or "Violet"
     uiThemeDropdown:Set(CFG.UITheme, true); uiAccentDropdown:Set(CFG.UIAccent, true)
     if win and win._theme then win._theme:SetBase(CFG.UITheme); win._theme:SetAccent(CFG.UIAccent) end
     if CFG.AutoFarm then coinTracker:Start() else coinTracker:Stop() end
