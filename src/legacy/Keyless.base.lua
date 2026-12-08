@@ -3161,7 +3161,7 @@ local boxOpenOnce = secBoxes:AddButton("Open Once", function()
     task.spawn(function()
         local ok, message = boxFarm:OpenOnce()
         if not ok and NotificationManager then
-            NotificationManager.Notify("Box Farm", tostring(message), "Warning")
+            NotificationManager.Notify("Фарм ящиков", tostring(message), "Warning")
         end
     end)
 end)
@@ -3207,12 +3207,12 @@ local tCom = win:AddTab("Combat", "⚔"); local sCom = tCom:AddSubTab("Fling"); 
 local sAim = tCom:AddSubTab("Aim"); local secA = sAim:AddSection("Prediction"); local predictionToggle = secA:AddToggle("Show Aim Prediction", CFG.Prediction, function(v) CFG.Prediction = v end); local projSpeedSlider = secA:AddSlider("Projectile Speed", 50, 500, CFG.ProjSpeed, function(v) CFG.ProjSpeed = v end); local predictionStyleDropdown = secA:AddDropdown("Prediction Style", {"Classic", "Compact", "HUD Only"}, CFG.PredictionStyle, function(v) CFG.PredictionStyle = v end)
 local secAimVis = sAim:AddSection("Visuals"); local crosshairToggle = secAimVis:AddToggle("Crosshair", CFG.Crosshair, function(v) CFG.Crosshair = v if crosshairObj then crosshairObj:SetVisible(v) end end); local fovToggle = secAimVis:AddToggle("Show FOV Circle", CFG.FOVCircle, function(v) CFG.FOVCircle = v if v then if not fovObj then fovObj = FOVCircle.new(PlayerGui, CFG.FOVRadius) end if fovObj then fovObj:SetRadius(CFG.FOVRadius); fovObj:SetColor(colorFromName(CFG.FOVColor)) end else if fovObj then fovObj:Destroy() fovObj = nil end end end); local fovRadiusSlider = secAimVis:AddSlider("FOV Radius", 20, 500, CFG.FOVRadius, function(v) CFG.FOVRadius = v if fovObj then fovObj:SetRadius(v) end end); local fovColorDropdown = secAimVis:AddDropdown("FOV Circle Color", {"Purple", "Red", "Green", "Yellow", "Cyan", "Blue", "White"}, CFG.FOVColor, function(v) CFG.FOVColor = v if fovObj then fovObj:SetColor(colorFromName(v)) end end); local tracerColorDropdown = secAimVis:AddDropdown("Tracer Color", {"Yellow", "Purple", "Red", "Green", "Cyan", "Blue", "White"}, CFG.TracerColor, function(v) CFG.TracerColor = v end); local tracerToggle = secAimVis:AddToggle("Bullet Tracers", CFG.Tracers, function(v) CFG.Tracers = v if v then startTracerHooks() else stopTracerHooks() end end)
 
-local tSet = win:AddTab("Settings", "⚙"); local sCfg = tSet:AddSubTab("Config"); local secCfg = sCfg:AddSection("Configuration"); secCfg:AddButton("Save Settings", function() local ok = Config:Save(CFG, "settings") if ok then NotificationManager.Notify("Config saved!", "Success", 3) else NotificationManager.Notify("Saved to memory only", "Info", 3) end end)
+local tSet = win:AddTab("Settings", "⚙"); local sCfg = tSet:AddSubTab("Config"); local secCfg = sCfg:AddSection("Configuration"); secCfg:AddButton("Save Settings", function() local ok = Config:Save(CFG, "settings") if ok then NotificationManager.Notify("Настройки сохранены!", "Success", 3) else NotificationManager.Notify("Сохранено только в памяти", "Info", 3) end end)
 local sAppearance = tSet:AddSubTab("Appearance"); local secAppearance = sAppearance:AddSection("Interface Theme"); local uiThemeDropdown = secAppearance:AddDropdown("Base Theme", {"Midnight", "Obsidian", "Slate"}, CFG.UITheme, function(v) CFG.UITheme = v; if win and win._theme then win._theme:SetBase(v) end end); local uiAccentDropdown = secAppearance:AddDropdown("Accent Color", {"Crimson", "Orange", "Violet", "Cyan", "Emerald", "Gold"}, CFG.UIAccent, function(v) CFG.UIAccent = v; if win and win._theme then win._theme:SetAccent(v) end end); if win and win._theme then win._theme:SetBase(CFG.UITheme); win._theme:SetAccent(CFG.UIAccent) end
 secCfg:AddButton("Load Settings", function()
     local loaded = Config:Load("settings")
     if type(loaded) ~= "table" or next(loaded) == nil then
-        NotificationManager.Notify("No valid settings found", "Warning", 3)
+        NotificationManager.Notify("Настройки не найдены", "Warning", 3)
         return
     end
     local loadedSchemaVersion = tonumber(loaded.ConfigSchemaVersion) or 0
@@ -3275,7 +3275,7 @@ secCfg:AddButton("Load Settings", function()
     if CFG.AntiAFK then SessionManager.StartAntiAFK() else SessionManager.StopAntiAFK() end
     if shaderPresetDropdown and loaded.ShaderPreset then shaderPresetDropdown:Set(loaded.ShaderPreset, true); AestheticsManager.ApplyShaderPreset(loaded.ShaderPreset) end
     if auraDropdown and loaded.LocalAura then auraDropdown:Set(loaded.LocalAura, true); if loaded.LocalAura == "None" then AestheticsManager.RemoveAura(LocalPlayer) else AestheticsManager.SetAura(LocalPlayer, loaded.LocalAura) end end
-    NotificationManager.Notify("Settings loaded and applied", "Success", 3)
+    NotificationManager.Notify("Настройки загружены и применены", "Success", 3)
 end)
 local sSess = tSet:AddSubTab("Session"); local secSess = sSess:AddSection("Anti-AFK"); local afkToggle = secSess:AddToggle("Enable Anti-AFK", CFG.AntiAFK, function(v) CFG.AntiAFK = v if v then SessionManager.StartAntiAFK() else SessionManager.StopAntiAFK() end end); local secTeleport = sSess:AddSection("Teleport"); secTeleport:AddButton("Rejoin Server", function() SessionManager.RejoinServer() end); secTeleport:AddButton("Server Hop", function() SessionManager.ServerHop() end)
 
