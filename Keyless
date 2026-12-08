@@ -2070,12 +2070,54 @@ local RU = {
     ["None"]="Нет",
     ["Fire"]="Огонь",
     ["Ice"]="Лёд",
+    ["Auras"]="Ауры",
+    ["Balance: —"]="Баланс: —",
+    ["Bhop"]="Баннихоп",
+    ["Bhop Power"]="Сила баннихопа",
+    ["ESP Distance"]="Дистанция ESP",
+    ["ESP Fill"]="Заливка ESP",
+    ["ESP Name"]="Имя в ESP",
+    ["Fly"]="Полёт",
+    ["Glitch Acceleration"]="Ускорение глитча",
+    ["Glitch Max Speed"]="Макс. скорость глитча",
+    ["Last Drop: —"]="Последний предмет: —",
+    ["Max ESP Distance"]="Дальность ESP",
+    ["Noclip (Phase Walk)"]="Ноклип (проход сквозь стены)",
+    ["Opened: 0"]="Открыто: 0",
+    ["Radar"]="Радар",
+    ["Rejoin Server"]="Перезайти на сервер",
+    ["Server Hop"]="Сменить сервер",
+    ["Spin"]="Вращение",
+    ["Status: Idle"]="Статус: Ожидание",
+    ["Teleport"]="Телепорт",
+    ["Tracers"]="Трассеры",
+    ["White"]="Белый",
+    ["Purple"]="Фиолетовый",
+    ["Red"]="Красный",
+    ["Green"]="Зелёный",
+    ["Yellow"]="Жёлтый",
+    ["Blue"]="Синий",
+    ["Classic"]="Классический",
+    ["Compact"]="Компактный",
+    ["HUD Only"]="Только HUD",
     ["Auto"]="Авто", ["Candies"]="Конфеты", ["Halloween Key"]="Хэллоуинский ключ",
     ["Key"]="Ключ", ["Coins"]="Монеты", ["Gems"]="Самоцветы",
 }
 local function tr(value)
     local source = tostring(value or "")
-    return RU[source] or source
+    if RU[source] then return RU[source] end
+    local prefixes = {
+        ["Opened: "] = "Открыто: ",
+        ["Status: "] = "Статус: ",
+        ["Balance: "] = "Баланс: ",
+        ["Last Drop: "] = "Последний предмет: ",
+    }
+    for prefix, translated in pairs(prefixes) do
+        if string.sub(source, 1, #prefix) == prefix then
+            return translated .. string.sub(source, #prefix + 1)
+        end
+    end
+    return source
 end
 
 local function text(parent, value, size, color, font)
