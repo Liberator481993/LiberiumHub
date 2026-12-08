@@ -4,21 +4,21 @@
 local Adapter = {}
 
 local GROUPS = {
-    Home = "OVERVIEW",
-    Farm = "AUTOMATION",
-    Visuals = "VISUALS",
-    Player = "PLAYER",
-    Combat = "COMBAT",
-    Settings = "SYSTEM",
+    Home = "ОБЗОР",
+    Farm = "АВТОМАТИЗАЦИЯ",
+    Visuals = "ВИЗУАЛЫ",
+    Player = "ИГРОК",
+    Combat = "БОЙ",
+    Settings = "СИСТЕМА",
 }
 
 local DESCRIPTIONS = {
-    Home = "Your MM2 session at a glance",
-    Farm = "Coin collection and pickup controls",
-    Visuals = "Player, role and world visual tools",
-    Player = "Movement and character controls",
-    Combat = "Round combat and aim utilities",
-    Settings = "Configuration and session management",
+    Home = "Обзор текущей сессии MM2",
+    Farm = "Сбор монет и подбор оружия",
+    Visuals = "ESP игроков, ролей и предметов",
+    Player = "Передвижение и управление персонажем",
+    Combat = "Боевые функции и прицеливание",
+    Settings = "Настройки и управление сессией",
 }
 
 function Adapter.create(WindowModule)
