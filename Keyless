@@ -359,7 +359,7 @@ local CFG = {
     FOVCircle = false, FOVRadius = 150, FOVColor = "Purple",
     SkeletonESP = false, SkeletonColor = "Purple", ShaderPreset = "Default", LocalAura = "None",
     Tracers = false, TracerColor = "Yellow",
-    AutoPickup = false, PickupRange = 300, BoxName = "", BoxCurrency = "Auto", BoxDelay = 1, BoxAuto = false, BoxAnimation = false, ConfigSchemaVersion = 2
+    AutoPickup = false, PickupRange = 300, BoxName = "", BoxCurrency = "Auto", BoxDelay = 1, BoxAuto = false, BoxAnimation = false, UITheme = "Midnight", UIAccent = "Crimson", ConfigSchemaVersion = 2
 }
 local roles = {} currentSession = nil canFarmNow = false
 local KILLER_ROLES = { murderer = true, zombie = true, killer = true }
@@ -6410,6 +6410,7 @@ local sAim = tCom:AddSubTab("Aim"); local secA = sAim:AddSection("Prediction"); 
 local secAimVis = sAim:AddSection("Visuals"); local crosshairToggle = secAimVis:AddToggle("Crosshair", CFG.Crosshair, function(v) CFG.Crosshair = v if crosshairObj then crosshairObj:SetVisible(v) end end); local fovToggle = secAimVis:AddToggle("Show FOV Circle", CFG.FOVCircle, function(v) CFG.FOVCircle = v if v then if not fovObj then fovObj = FOVCircle.new(PlayerGui, CFG.FOVRadius) end if fovObj then fovObj:SetRadius(CFG.FOVRadius); fovObj:SetColor(colorFromName(CFG.FOVColor)) end else if fovObj then fovObj:Destroy() fovObj = nil end end end); local fovRadiusSlider = secAimVis:AddSlider("FOV Radius", 20, 500, CFG.FOVRadius, function(v) CFG.FOVRadius = v if fovObj then fovObj:SetRadius(v) end end); local fovColorDropdown = secAimVis:AddDropdown("FOV Circle Color", {"Purple", "Red", "Green", "Yellow", "Cyan", "Blue", "White"}, CFG.FOVColor, function(v) CFG.FOVColor = v if fovObj then fovObj:SetColor(colorFromName(v)) end end); local tracerColorDropdown = secAimVis:AddDropdown("Tracer Color", {"Yellow", "Purple", "Red", "Green", "Cyan", "Blue", "White"}, CFG.TracerColor, function(v) CFG.TracerColor = v end); local tracerToggle = secAimVis:AddToggle("Bullet Tracers", CFG.Tracers, function(v) CFG.Tracers = v if v then startTracerHooks() else stopTracerHooks() end end)
 
 local tSet = win:AddTab("Settings", "⚙"); local sCfg = tSet:AddSubTab("Config"); local secCfg = sCfg:AddSection("Configuration"); secCfg:AddButton("Save Settings", function() local ok = Config:Save(CFG, "settings") if ok then NotificationManager.Notify("Config saved!", "Success", 3) else NotificationManager.Notify("Saved to memory only", "Info", 3) end end)
+local sAppearance = tSet:AddSubTab("Appearance"); local secAppearance = sAppearance:AddSection("Interface Theme"); local uiThemeDropdown = secAppearance:AddDropdown("Base Theme", {"Midnight", "Obsidian", "Slate"}, CFG.UITheme, function(v) CFG.UITheme = v; if win and win._theme then win._theme:SetBase(v) end end); local uiAccentDropdown = secAppearance:AddDropdown("Accent Color", {"Crimson", "Orange", "Violet", "Cyan", "Emerald", "Gold"}, CFG.UIAccent, function(v) CFG.UIAccent = v; if win and win._theme then win._theme:SetAccent(v) end end)
 secCfg:AddButton("Load Settings", function()
     local loaded = Config:Load("settings")
     if type(loaded) ~= "table" or next(loaded) == nil then
@@ -6424,6 +6425,10 @@ secCfg:AddButton("Load Settings", function()
     CFG.ConfigSchemaVersion = 2
     -- Revalidate every persisted value, not only the few controls most likely to break.
     normalizeConfig()
+    CFG.UITheme = (CFG.UITheme == "Obsidian" or CFG.UITheme == "Slate") and CFG.UITheme or "Midnight"
+    CFG.UIAccent = ({Crimson=true, Orange=true, Violet=true, Cyan=true, Emerald=true, Gold=true})[CFG.UIAccent] and CFG.UIAccent or "Crimson"
+    uiThemeDropdown:Set(CFG.UITheme, true); uiAccentDropdown:Set(CFG.UIAccent, true)
+    if win and win._theme then win._theme:SetBase(CFG.UITheme); win._theme:SetAccent(CFG.UIAccent) end
     if CFG.AutoFarm then coinTracker:Start() else coinTracker:Stop() end
     if CFG.AutoPickup and not CFG.AutoFarm then weaponTracker:Start() else weaponTracker:Stop() end
 
