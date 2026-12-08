@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the executor-ready single-file Keyless from the modular v92 sources.
+"""Build the executor-ready single-file Keyless from the modular v93 sources.
 
 The source tree stays modular for development. This builder inlines the modules
 inside local factories so the resulting Keyless has no ModuleScript require()
@@ -105,12 +105,14 @@ def build() -> str:
     result = base[:start] + "\n".join(embedded) + base[end:]
     result = re.sub(
         r"^-- LIBERIUM HUB \| .*?$",
-        "-- LIBERIUM HUB | v93 | NOVA UI + HUB APPEARANCE CONTROLS",
+        "-- LIBERIUM HUB | v93 | RUSSIAN NEON GLASS + MOBILE LAUNCHER",
         result,
         count=1,
         flags=re.MULTILINE,
     )
     result = result.replace("v91.70", "v93")
+    result = result.replace("Liberium Hub v92 ready", "Liberium Hub v93 ready")
+    result = result.replace("-- v92: brand refresh", "-- v93: brand refresh")
     if "require(script.Parent" in result:
         raise RuntimeError("generated Keyless still contains a ModuleScript require()")
     if "local Win, Tab, Sub, Sec" in result:
