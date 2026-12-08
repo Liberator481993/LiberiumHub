@@ -622,7 +622,7 @@ function Window:_bindViewport()
         end
 
         local viewport = camera.ViewportSize
-        local mobile = inputService.TouchEnabled and viewport.X < 700
+        local mobile = inputService.TouchEnabled and (viewport.X < 900 or viewport.Y < 560)
         local portrait = viewport.Y >= viewport.X
         local layoutSize = self.Size
         local sidebarWidth = SIDEBAR_WIDTH
