@@ -134,7 +134,7 @@ local RU = {
     ["Server Hop"]="Сменить сервер",
     ["Spin"]="Вращение",
     ["Status: Idle"]="Статус: Ожидание",
-    ["Teleport"]="Телепорт",
+    ["Teleport"]="Телепорт", ["Minimum Server Players"]="Минимум игроков на сервере",
     ["Tracers"]="Трассеры",
     ["White"]="Белый",
     ["Purple"]="Фиолетовый",
